@@ -3,10 +3,15 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: './',
+  base: './', // ✅ Ithu romba mukkiyam (Relative path ku)
   build: {
-    outDir: 'dist',
-    assetsDir: 'assets',
-    sourcemap: false,
-  },
+    rollupOptions: {
+      output: {
+        // ✅ Hash names remove panni static names kudukka
+        entryFileNames: `assets/index.js`,
+        chunkFileNames: `assets/index.js`,
+        assetFileNames: `assets/index.[ext]`
+      }
+    }
+  }
 })

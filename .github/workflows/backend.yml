@@ -21,8 +21,9 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            sudo chown -R ubuntu:ubuntu ~/Website-Builder-backup
-            cd ~/Website-Builder-backup/backend
+            sudo chown -R ubuntu:ubuntu /var/www/Website-Builder-backup
+            cd /var/www/Website-Builder-backup/backend
+            git remote set-url origin https://github.com/QifawTech/Website-Builder-backup.git
             git pull origin main
             source venv/bin/activate
             pip install -r requirements.txt

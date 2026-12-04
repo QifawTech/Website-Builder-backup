@@ -94,18 +94,30 @@ class TestHeadBranding(unittest.TestCase):
             '<!doctype html><html><head>'
             '<link rel="icon" type="image/svg+xml" href="./favicon.svg" />'
             '<title>salon-01</title>'
+            '<script type="module" crossorigin src="./assets/index.js"></script>'
+            '<link rel="stylesheet" crossorigin href="/assets/index.css">'
             '</head><body><div id="root"></div></body></html>'
         )
         out = _inject_head_branding(
             dist_html,
             "salon_trial1",
             "https://d24e11dzjriy3b.cloudfront.net/uploads/logos/salon.png",
+            cloudfront_base="https://d24e11dzjriy3b.cloudfront.net",
+            template_slug="salon-01",
         )
         self.assertIn("<title>salon_trial1</title>", out)
-        self.assertNotIn("salon-01", out)
+        self.assertNotIn("<title>salon-01</title>", out)
         self.assertNotIn('type="image/svg+xml"', out)
         self.assertIn(
             '<link rel="icon" href="https://d24e11dzjriy3b.cloudfront.net/uploads/logos/salon.png" />',
+            out,
+        )
+        self.assertIn(
+            'src="https://d24e11dzjriy3b.cloudfront.net/templates/salon-01/assets/index.js"',
+            out,
+        )
+        self.assertIn(
+            'href="https://d24e11dzjriy3b.cloudfront.net/templates/salon-01/assets/index.css"',
             out,
         )
 

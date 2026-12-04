@@ -108,8 +108,16 @@ def _build_monogram_favicon(title):
     return f"data:image/svg+xml,{quote(svg)}"
 
 
-def _inject_head_branding(html_output, title, favicon_url):
-    """Ensure <title> and <link rel='icon'> reflect the user's username and uploaded logo."""
+def _inject_head_branding(html_output, title, favicon_url, cloudfront_base="", template_slug=""):
+    """Rewrite relative Vite asset paths to CloudFront and inject <title> + <link rel='icon'>."""
+    if cloudfront_base and template_slug:
+        base = cloudfront_base.rstrip("/")
+        html_output = re.sub(
+            r'((?:src|href)=["\'])\.?/assets/([^"\']+)(["\'])',
+            rf'\1{base}/templates/{template_slug}/assets/\2\3',
+            html_output,
+        )
+
     safe_title = html.escape(str(title))
     safe_favicon = html.escape(str(favicon_url), quote=True)
     icon_tag = f'<link rel="icon" href="{safe_favicon}" />'
@@ -198,7 +206,13 @@ def render_template(template_name, form_data, cloudfront_base, username=None):
                 f'window.__SITE_USERNAME__ = {username_json};</script>'
             )
             html_output = html_output.replace("</body>", f"{data_script}</body>")
-        return _inject_head_branding(html_output, title, favicon_url)
+        return _inject_head_branding(
+            html_output,
+            title,
+            favicon_url,
+            cloudfront_base=cloudfront_base,
+            template_slug=clean_name,
+        )
     except Exception:
         # Fallback to universal template with CloudFront assets
         fallback = Template(DEFAULT_HTML_TEMPLATE)
