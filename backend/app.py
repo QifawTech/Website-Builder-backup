@@ -94,7 +94,12 @@ def create_app():
         # 1. Direct render from DB (Always 100% fresh, reflects edits instantly!)
         try:
             clean_tpl = normalize_template_name(website.get("template_name", ""))
-            rendered_html = render_template(clean_tpl, website.get("form_data") or {}, cloudfront_base)
+            rendered_html = render_template(
+                clean_tpl,
+                website.get("form_data") or {},
+                cloudfront_base,
+                username=website.get("username") or subdomain,
+            )
             if rendered_html and not rendered_html.startswith("<h1>Template Error"):
                 resp = Response(rendered_html, mimetype='text/html')
                 resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"

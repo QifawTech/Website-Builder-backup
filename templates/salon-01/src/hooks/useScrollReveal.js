@@ -9,6 +9,11 @@ export default function useScrollReveal(deps = []) {
     const els = document.querySelectorAll('.reveal')
     if (!els.length) return
 
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('is-visible'))
+      return
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -18,7 +23,7 @@ export default function useScrollReveal(deps = []) {
           }
         })
       },
-      { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
+      { threshold: 0.02, rootMargin: '0px' }
     )
 
     els.forEach((el) => io.observe(el))

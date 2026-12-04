@@ -102,7 +102,12 @@ def create_dummy_payment(user_id, website_id, plan_id, amount=None):
     # -------- SQS Trigger (Template Merge) --------
     try:
         form_data = website.get("form_data", {})
-        html_content = render_template(clean_template_name, form_data, cloudfront_base)
+        html_content = render_template(
+            clean_template_name,
+            form_data,
+            cloudfront_base,
+            username=username,
+        )
 
         trigger_publish(
             website_id=str(website_id),

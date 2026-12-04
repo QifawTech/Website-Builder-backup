@@ -4,7 +4,11 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from utils.template_engine import normalize_template_name
+from utils.template_engine import (
+    _inject_head_branding,
+    normalize_template_name,
+    render_template,
+)
 
 
 class TestNormalizeTemplateName(unittest.TestCase):
@@ -46,6 +50,64 @@ class TestNormalizeTemplateName(unittest.TestCase):
         for raw, expected in cases.items():
             with self.subTest(raw=raw):
                 self.assertEqual(normalize_template_name(raw), expected)
+
+
+class TestHeadBranding(unittest.TestCase):
+    def test_render_template_uses_username_and_logo_favicon(self):
+        html_out = render_template(
+            "salon-01",
+            {"salon_name": "Glow Studio", "logo": "/uploads/logos/glow.png"},
+            "https://d24e11dzjriy3b.cloudfront.net",
+            username="salon_trial1",
+        )
+        self.assertIn("<title>salon_trial1</title>", html_out)
+        self.assertIn(
+            '<link rel="icon" href="https://d24e11dzjriy3b.cloudfront.net/uploads/logos/glow.png" />',
+            html_out,
+        )
+        self.assertIn('window.__SITE_USERNAME__ = "salon_trial1"', html_out)
+
+    def test_render_template_uses_profile_image_and_monogram_fallback(self):
+        portfolio_html = render_template(
+            "portfolio-01",
+            {"full_name": "A.N. Aslam", "profile_image": "/uploads/profiles/me.jpg"},
+            "https://d24e11dzjriy3b.cloudfront.net",
+            username="aslam_dev",
+        )
+        self.assertIn("<title>aslam_dev</title>", portfolio_html)
+        self.assertIn(
+            '<link rel="icon" href="https://d24e11dzjriy3b.cloudfront.net/uploads/profiles/me.jpg" />',
+            portfolio_html,
+        )
+
+        no_logo_html = render_template(
+            "gym-01",
+            {"gym_name": "Iron Empire"},
+            "https://d24e11dzjriy3b.cloudfront.net",
+            username="iron_gym",
+        )
+        self.assertIn("<title>iron_gym</title>", no_logo_html)
+        self.assertIn('<link rel="icon" href="data:image/svg+xml,', no_logo_html)
+
+    def test_inject_head_branding_replaces_existing_vite_head_tags(self):
+        dist_html = (
+            '<!doctype html><html><head>'
+            '<link rel="icon" type="image/svg+xml" href="./favicon.svg" />'
+            '<title>salon-01</title>'
+            '</head><body><div id="root"></div></body></html>'
+        )
+        out = _inject_head_branding(
+            dist_html,
+            "salon_trial1",
+            "https://d24e11dzjriy3b.cloudfront.net/uploads/logos/salon.png",
+        )
+        self.assertIn("<title>salon_trial1</title>", out)
+        self.assertNotIn("salon-01", out)
+        self.assertNotIn('type="image/svg+xml"', out)
+        self.assertIn(
+            '<link rel="icon" href="https://d24e11dzjriy3b.cloudfront.net/uploads/logos/salon.png" />',
+            out,
+        )
 
 
 if __name__ == "__main__":

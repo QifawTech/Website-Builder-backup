@@ -1,8 +1,31 @@
 import { useEffect, useState, useMemo } from 'react'
-import { getUploadsBase } from './utils/constants'
 import { buildWhatsAppLink } from './utils/whatsapp'
 import useScrollReveal from './hooks/useScrollReveal'
 import './salon.css'
+
+const getImgUrl = (path) => {
+  if (!path) return '';
+  if (typeof path !== 'string') return path;
+
+  const trimmed = path.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
+    return trimmed;
+  }
+
+  const base = (window.__UPLOADS_BASE__ || "https://d24e11dzjriy3b.cloudfront.net").replace(/\/$/, '');
+
+  if (trimmed.startsWith('/uploads/')) return `${base}${trimmed}`;
+  if (trimmed.startsWith('uploads/')) return `${base}/${trimmed}`;
+  if (trimmed.startsWith('/')) return `${base}/uploads${trimmed}`;
+  return `${base}/uploads/${trimmed}`;
+};
+
+
+
+
+
+
+
 
 /* ============ Hero fallback images ============ */
 const HERO_IMAGES = [
@@ -143,31 +166,37 @@ const digitsOnly = (val) => {
 }
 
 /* ============================================================ */
-export default function SalonTemplate({ data, website }) {
-  // ✅ Get uploads base from config
-  const uploadsBase = getUploadsBase(data)
 
+
+export default function SalonTemplate({ data, website }) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [filter, setFilter] = useState('all')
+  const [heroIndex, setHeroIndex] = useState(0)
   const [activeTestimonial, setActiveTestimonial] = useState(0)
   const [booking, setBooking] = useState({
     name: '', phone: '', service: '', date: '', time: '', message: '',
   })
 
-  const services = Array.isArray(data.services) ? data.services : []
-  const gallery = Array.isArray(data.gallery) ? data.gallery : []
+  const services = Array.isArray(data.services) ? data.services.filter(Boolean) : []
+  const gallery = Array.isArray(data.gallery) ? data.gallery.filter(Boolean) : []
 
   const heroSlides = useMemo(() => {
-    const uploaded = [...gallery]
-      .filter(Boolean)
-      .map((img) => `${uploadsBase}${img}`)
+    const uploaded = gallery.map((img) => getImgUrl(img)).filter(Boolean)
     if (uploaded.length >= 2) return uploaded.slice(0, 5)
     return HERO_IMAGES
-  }, [gallery, uploadsBase])
+  }, [gallery])
 
   useScrollReveal([data])
+
+  useEffect(() => {
+    if (heroSlides.length <= 1) return
+    const t = setInterval(() => {
+      setHeroIndex((i) => (i + 1) % heroSlides.length)
+    }, 6000)
+    return () => clearInterval(t)
+  }, [heroSlides.length])
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -210,10 +239,13 @@ export default function SalonTemplate({ data, website }) {
     `Hi ${salon}, I'd like to book an appointment.`
   )
 
-  const categories = ['all', ...new Set(services.map((s) => (s.category || '').toLowerCase()).filter(Boolean))]
+  const categories = [
+    'all',
+    ...new Set(services.map((s) => (s.category || '').trim().toLowerCase()).filter(Boolean)),
+  ]
   const visibleServices = filter === 'all'
     ? services
-    : services.filter((s) => (s.category || '').toLowerCase() === filter)
+    : services.filter((s) => (s.category || '').trim().toLowerCase() === filter)
 
   const navLinks = [
     { id: 'home', label: 'Home', Icon: IconHomeMenu },
@@ -230,18 +262,46 @@ export default function SalonTemplate({ data, website }) {
     data.social_facebook && { url: data.social_facebook, Icon: IconFacebook, label: 'Facebook' },
   ].filter(Boolean)
 
-  const whyItems = [
+  const whyIcons = [IconSparkle, IconScissors, IconFlower, IconClock]
+  const defaultWhyItems = [
     { Icon: IconSparkle, title: 'Premium Products', desc: 'Only top-brand, salon-grade products used in every service.' },
     { Icon: IconScissors, title: 'Expert Stylists', desc: 'Trained professionals with years of hands-on experience.' },
     { Icon: IconFlower, title: 'Hygiene First', desc: 'Sterilized tools, sanitized stations, and clean linens always.' },
     { Icon: IconClock, title: 'On-Time Service', desc: 'Booked slots are honored — no long waiting times.' },
   ]
+  const customWhy = Array.isArray(data.why_us) ? data.why_us.filter((w) => w && (w.title || w.description)) : []
+  const whyItems = customWhy.length > 0
+    ? customWhy.map((w, idx) => ({
+        Icon: whyIcons[idx % whyIcons.length],
+        title: w.title || `Highlight ${idx + 1}`,
+        desc: w.description || w.desc || '',
+      }))
+    : defaultWhyItems
 
-  const testimonials = [
+  const defaultTestimonials = [
     { name: 'Priya Sharma', role: 'Regular Client', text: 'Absolutely love this place! The stylists are so talented and the ambiance is serene. My hair has never looked better.' },
     { name: 'Ananya Reddy', role: 'Bridal Client', text: "They did my bridal makeup and I couldn't be happier. The team was patient, professional, and made me feel like a queen." },
     { name: 'Meera Krishnan', role: 'Spa Lover', text: 'The aroma massage is pure bliss. Clean, calm, and every detail is thought through. My favorite weekend escape!' },
   ]
+  const customReviews = Array.isArray(data.reviews) ? data.reviews.filter((r) => r && (r.text || r.client_name)) : []
+  const testimonials = customReviews.length > 0
+    ? customReviews.map((r) => ({
+        name: r.client_name || r.name || 'Happy Client',
+        role: r.rating ? `${'★'.repeat(Math.min(5, Math.max(1, parseInt(r.rating) || 5)))} Verified Client` : 'Verified Client',
+        text: r.text || '',
+      }))
+    : defaultTestimonials
+
+  const safeTestimonialIndex = activeTestimonial % testimonials.length
+  const currentTestimonial = testimonials[safeTestimonialIndex]
+
+  useEffect(() => {
+    if (testimonials.length <= 1) return
+    const t = setInterval(() => {
+      setActiveTestimonial((i) => (i + 1) % testimonials.length)
+    }, 6000)
+    return () => clearInterval(t)
+  }, [testimonials.length])
 
   const submitBooking = (e) => {
     e.preventDefault()
@@ -270,7 +330,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="sa2-nav-inner">
           <div className="sa2-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${uploadsBase}${data.logo}`} alt={salon} className="sa2-nav-logo-img" />
+              <img src={getImgUrl((data.logo))} alt={salon} className="sa2-nav-logo-img" />
             ) : (
               <span className="sa2-nav-logo-mark">{initials}</span>
             )}
@@ -389,7 +449,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="sa2-hero-bg">
           {heroSlides.map((src, i) => (
             <div key={i}
-              className={`sa2-hero-bg-img ${i === 0 ? 'active' : ''}`}
+              className={`sa2-hero-bg-img ${i === heroIndex ? 'active' : ''}`}
               style={{ backgroundImage: `url(${src})` }} />
           ))}
           <div className="sa2-hero-overlay" />
@@ -492,7 +552,7 @@ ${message ? `\nMessage: ${message}` : ''}`
               <div className="sa2-about-collage reveal">
                 <div className="sa2-about-img-main">
                   {gallery[0] ? (
-                    <img src={`${uploadsBase}${gallery[0]}`} alt="Salon" />
+                    <img src={getImgUrl((gallery[0]))} alt="Salon" />
                   ) : (
                     <div className="sa2-about-img-fallback">
                       <IconScissors size={60} />
@@ -501,7 +561,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                 </div>
                 <div className="sa2-about-img-overlap">
                   {gallery[1] ? (
-                    <img src={`${uploadsBase}${gallery[1]}`} alt="Salon" />
+                    <img src={getImgUrl((gallery[1]))} alt="Salon" />
                   ) : (
                     <div className="sa2-about-img-fallback sa2-about-img-fallback-2">
                       <IconFlower size={40} />
@@ -510,7 +570,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                 </div>
                 <div className="sa2-about-badge">
                   <IconSparkle size={14} />
-                  <span>Est. {2024 - (parseInt(data.years_experience) || 8)}</span>
+                  <span>Est. {new Date().getFullYear() - (parseInt(data.years_experience) || 8)}</span>
                 </div>
               </div>
 
@@ -556,6 +616,15 @@ ${message ? `\nMessage: ${message}` : ''}`
                       </div>
                     </div>
                   )}
+                  {data.appointment_info && (
+                    <div className="sa2-about-info-row">
+                      <div className="sa2-about-info-icon"><IconSparkle size={16} /></div>
+                      <div>
+                        <div className="sa2-about-info-label">Appointments</div>
+                        <div className="sa2-about-info-value">{data.appointment_info}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {waLink && (
@@ -598,10 +667,17 @@ ${message ? `\nMessage: ${message}` : ''}`
             )}
 
             <div className="sa2-services-list">
-              {visibleServices.map((s, i) => (
+              {visibleServices.map((s, i) => {
+                const bookUrl = waLink
+                  ? buildWhatsAppLink(
+                      data.whatsapp || data.phone,
+                      `Hi, I'd like to book "${s.name || 'Service'}"${s.price ? ` (${s.price})` : ''}.`
+                    )
+                  : null
+                return (
                 <article key={i} className="sa2-service-row reveal"
                   style={{ transitionDelay: `${i * 50}ms` }}>
-                  <div className="sa2-service-num">0{i + 1}</div>
+                  <div className="sa2-service-num">{String(i + 1).padStart(2, '0')}</div>
 
                   <div className="sa2-service-content">
                     <div className="sa2-service-head">
@@ -613,22 +689,19 @@ ${message ? `\nMessage: ${message}` : ''}`
                     {s.description && (
                       <p className="sa2-service-desc">{s.description}</p>
                     )}
-                    <div className="sa2-service-meta">
-                      {s.duration && (
+                    {s.duration && (
+                      <div className="sa2-service-meta">
                         <span className="sa2-service-meta-item">
                           <IconClock size={13} /> {s.duration}
                         </span>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="sa2-service-right">
                     <div className="sa2-service-price">{s.price || '₹—'}</div>
-                    {waLink && (
-                      <a href={buildWhatsAppLink(
-                        data.whatsapp || data.phone,
-                        `Hi, I'd like to book "${s.name}" (${s.price || ''}).`
-                      )}
+                    {bookUrl && (
+                      <a href={bookUrl}
                         target="_blank" rel="noreferrer"
                         className="sa2-service-book">
                         Book <IconArrow size={13} />
@@ -636,7 +709,8 @@ ${message ? `\nMessage: ${message}` : ''}`
                     )}
                   </div>
                 </article>
-              ))}
+                )
+              })}
             </div>
           </div>
         </section>
@@ -667,7 +741,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                   </div>
                 </div>
                 <div className="sa2-why-content">
-                  <div className="sa2-why-num">0{i + 1}</div>
+                  <div className="sa2-why-num">{String(i + 1).padStart(2, '0')}</div>
                   <h3 className="sa2-why-title">{w.title}</h3>
                   <p className="sa2-why-desc">{w.desc}</p>
                 </div>
@@ -699,7 +773,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                 return (
                   <div key={i} className={`sa2-gallery-cell ${sizeClass} reveal`}
                     style={{ transitionDelay: `${i * 40}ms` }}>
-                    <img src={`${uploadsBase}${url}`} alt={`Gallery ${i + 1}`} />
+                    <img src={getImgUrl((url))} alt={`Gallery ${i + 1}`} />
                     <div className="sa2-gallery-overlay">
                       <IconSparkle size={22} />
                     </div>
@@ -733,18 +807,18 @@ ${message ? `\nMessage: ${message}` : ''}`
 
             <div className="sa2-testimonial-content">
               <p className="sa2-testimonial-text">
-                "{testimonials[activeTestimonial].text}"
+                "{currentTestimonial.text}"
               </p>
               <div className="sa2-testimonial-author">
                 <div className="sa2-testimonial-avatar">
-                  {testimonials[activeTestimonial].name.charAt(0)}
+                  {currentTestimonial.name.charAt(0).toUpperCase()}
                 </div>
                 <div>
                   <div className="sa2-testimonial-name">
-                    {testimonials[activeTestimonial].name}
+                    {currentTestimonial.name}
                   </div>
                   <div className="sa2-testimonial-role">
-                    {testimonials[activeTestimonial].role}
+                    {currentTestimonial.role}
                   </div>
                 </div>
               </div>
@@ -753,7 +827,7 @@ ${message ? `\nMessage: ${message}` : ''}`
             <div className="sa2-testimonial-dots">
               {testimonials.map((_, i) => (
                 <button key={i}
-                  className={`sa2-testimonial-dot ${i === activeTestimonial ? 'active' : ''}`}
+                  className={`sa2-testimonial-dot ${i === safeTestimonialIndex ? 'active' : ''}`}
                   onClick={() => setActiveTestimonial(i)}
                   aria-label={`Testimonial ${i + 1}`} />
               ))}
@@ -947,7 +1021,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                 )}
               </ul>
 
-              {socials.length > 0 && (
+              {(socials.length > 0 || waLink) && (
                 <div className="sa2-footer-socials">
                   {socials.map((s, i) => (
                     <a

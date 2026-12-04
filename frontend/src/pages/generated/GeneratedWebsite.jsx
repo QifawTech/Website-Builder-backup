@@ -83,6 +83,38 @@ export default function GeneratedWebsite() {
     return () => { alive = false }
   }, [website])
 
+  /* Update document title & favicon for /site/:websiteId preview */
+  useEffect(() => {
+    if (!website) return
+    const fd = website.form_data || {}
+    const title = (
+      website.username ||
+      fd.gym_name ||
+      fd.clinic_name ||
+      fd.company_name ||
+      fd.salon_name ||
+      fd.institute_name ||
+      fd.studio_name ||
+      fd.photographer_name ||
+      fd.full_name ||
+      website.name ||
+      'NQube'
+    )
+    document.title = title
+
+    const rawLogo = fd.logo || fd.profile_image
+    if (rawLogo) {
+      let link = document.querySelector("link[rel~='icon']")
+      if (!link) {
+        link = document.createElement('link')
+        link.rel = 'icon'
+        document.head.appendChild(link)
+      }
+      link.removeAttribute('type')
+      link.href = getMediaUrl(rawLogo)
+    }
+  }, [website])
+
   if (loading) return <Loader full />
   if (!website) return <div style={{ padding: 40, textAlign: 'center' }}>Website not found</div>
 
