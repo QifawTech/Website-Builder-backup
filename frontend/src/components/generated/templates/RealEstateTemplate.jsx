@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
-import { UPLOADS_BASE } from '../../../utils/constants'
+import { getMediaUrl } from '../../../utils/constants'
 import { buildWhatsAppLink } from '../../../utils/whatsapp'
 import useScrollReveal from '../../../hooks/useScrollReveal'
 import './realestate.css' // ✅ Correct file name (unga file ku etha maadhiri maathikonga)
@@ -153,7 +153,7 @@ export default function RealEstateTemplate({ data, website }) {
     const uploaded = properties
       .map((p) => p.image)
       .filter(Boolean)
-      .map((img) => `${UPLOADS_BASE}${img}`)
+      .map((img) => getMediaUrl(img))
     if (uploaded.length >= 2) return uploaded
     return HERO_IMAGES
   }, [properties])
@@ -261,7 +261,7 @@ export default function RealEstateTemplate({ data, website }) {
         <div className="re-nav-inner">
           <div className="re-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${UPLOADS_BASE}${data.logo}`} alt={company} className="re-nav-logo-img" />
+              <img src={getMediaUrl(data.logo)} alt={company} className="re-nav-logo-img" />
             ) : (
               <span className="re-nav-logo-mark">{initials}</span>
             )}
@@ -436,7 +436,7 @@ export default function RealEstateTemplate({ data, website }) {
                 <div className="re-about-visual">
                   {properties[0]?.image ? (
                     <img
-                      src={`${UPLOADS_BASE}${properties[0].image}`}
+                      src={getMediaUrl(properties[0].image)}
                       alt={company}
                       className="re-about-visual-img"
                     />
@@ -598,7 +598,7 @@ export default function RealEstateTemplate({ data, website }) {
                   style={{ transitionDelay: `${i * 60}ms` }}>
                   <div className="re-property-img-wrap">
                     {p.image ? (
-                      <img src={`${UPLOADS_BASE}${p.image}`} alt={p.name} className="re-property-img" />
+                      <img src={getMediaUrl(p.image)} alt={p.name} className="re-property-img" />
                     ) : (
                       <div className="re-property-placeholder">
                         <svg width="60" height="60" viewBox="0 0 24 24" fill="none"
@@ -738,7 +738,7 @@ export default function RealEstateTemplate({ data, website }) {
             <div className="re-footer-col re-footer-col-brand">
               <div className="re-footer-brand">
                 {data.logo ? (
-                  <img src={`${UPLOADS_BASE}${data.logo}`} alt={company} className="re-footer-logo" />
+                  <img src={getMediaUrl(data.logo)} alt={company} className="re-footer-logo" />
                 ) : (
                   <div className="re-footer-mark">{initials}</div>
                 )}

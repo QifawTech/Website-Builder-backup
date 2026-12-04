@@ -25,30 +25,47 @@ DEFAULT_HTML_TEMPLATE = """<!doctype html>
   </body>
 </html>"""
 
+CATEGORY_KEYWORD_MAP = (
+    (("gym",), "gym"),
+    (("medical",), "medical"),
+    (("salon", "spa"), "salon"),
+    (("photography", "photo"), "photography"),
+    (("real", "estate"), "real-estate"),
+    (("education", "edu"), "education"),
+    (("portfolio",), "portfolio"),
+)
+
+
+def _extract_template_version(name):
+    """Extract a 2-digit template variant suffix (e.g. '02' from 'gym-02' or 'Gym V2')."""
+    match = re.search(r'(?:template[\s_-]*|[\s_-]v?|v)(\d{1,2})$', name)
+    if not match:
+        match = re.search(r'\b(?:template|v)\s*(\d{1,2})\b', name)
+    if match:
+        return f"{int(match.group(1)):02d}"
+    return "01"
+
+
 def normalize_template_name(template_name):
     """
-    Standardizes any template name string into one of the 7 valid slug folders:
-    medical-01, salon-01, gym-01, photography-01, portfolio-01, real-estate-01, education-01
+    Standardizes any template name string into its category-version slug folder
+    (e.g. 'gym-01', 'gym-02', 'medical-02', 'real-estate-02').
     """
     if not template_name:
         return "portfolio-01"
     name = str(template_name).lower().strip()
-    if "gym" in name:
-        return "gym-01"
-    elif "medical" in name:
-        return "medical-01"
-    elif "salon" in name or "spa" in name:
-        return "salon-01"
-    elif "photography" in name or "photo" in name:
-        return "photography-01"
-    elif "real" in name or "estate" in name:
-        return "real-estate-01"
-    elif "education" in name or "edu" in name:
-        return "education-01"
-    elif "portfolio" in name:
-        return "portfolio-01"
-    else:
-        return name.replace(" template ", "-").replace(" ", "-")
+
+    # Preserve exact existing folder slug inside backend/templates/ if present.
+    safe_slug = re.sub(r'[\s_]+', '-', name)
+    if re.fullmatch(r'[a-z0-9-]+', safe_slug) and os.path.isdir(os.path.join(TEMPLATES_DIR, safe_slug)):
+        return safe_slug
+
+    version = _extract_template_version(name)
+    for keywords, slug in CATEGORY_KEYWORD_MAP:
+        if any(kw in name for kw in keywords):
+            return f"{slug}-{version}"
+
+    return name.replace(" template ", "-").replace(" ", "-")
 
 # ✅ 1. Ithu dhaan pudhu function (Image paths ah automatic ah fix pannum)
 def fix_paths(data, cloudfront_url):

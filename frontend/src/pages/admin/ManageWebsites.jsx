@@ -66,6 +66,13 @@ const getPageNumbers = (current, total) => {
   return rangeWithDots
 }
 
+const getWebsiteHref = (w) => {
+  if (w?.status === 'published' && w?.username) {
+    return `http://${w.username}.nqube.in`
+  }
+  return `/site/${w?.id}`
+}
+
 export default function ManageWebsites() {
   const notify = useNotify()
   const [list, setList] = useState([])
@@ -156,7 +163,7 @@ export default function ManageWebsites() {
                       </td>
                       <td className="muted" style={{ fontSize: 13 }}>{formatDate(w.created_at)}</td>
                       <td style={{ textAlign: 'right' }}>
-                        <a className="btn btn-outline btn-sm" href={`/site/${w.id}`} target="_blank" rel="noreferrer">
+                        <a className="btn btn-outline btn-sm" href={getWebsiteHref(w)} target="_blank" rel="noreferrer">
                           Open
                         </a>
                       </td>
@@ -205,7 +212,7 @@ export default function ManageWebsites() {
 
                   <a
                     className="btn btn-primary btn-sm mw-card-btn"
-                    href={`/site/${w.id}`}
+                    href={getWebsiteHref(w)}
                     target="_blank"
                     rel="noreferrer"
                   >

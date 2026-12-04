@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
-import { UPLOADS_BASE } from '../../../utils/constants'
+import { getMediaUrl } from '../../../utils/constants'
 import { buildWhatsAppLink } from '../../../utils/whatsapp'
 import useScrollReveal from '../../../hooks/useScrollReveal'
 import './salon.css'
@@ -159,7 +159,7 @@ export default function SalonTemplate({ data, website }) {
   const heroSlides = useMemo(() => {
     const uploaded = [...gallery]
       .filter(Boolean)
-      .map((img) => `${UPLOADS_BASE}${img}`)
+      .map((img) => getMediaUrl(img))
     if (uploaded.length >= 2) return uploaded.slice(0, 5)
     return HERO_IMAGES
   }, [gallery])
@@ -267,7 +267,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="sa2-nav-inner">
           <div className="sa2-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${UPLOADS_BASE}${data.logo}`} alt={salon} className="sa2-nav-logo-img" />
+              <img src={getMediaUrl(data.logo)} alt={salon} className="sa2-nav-logo-img" />
             ) : (
               <span className="sa2-nav-logo-mark">{initials}</span>
             )}
@@ -491,7 +491,7 @@ ${message ? `\nMessage: ${message}` : ''}`
               <div className="sa2-about-collage reveal">
                 <div className="sa2-about-img-main">
                   {gallery[0] ? (
-                    <img src={`${UPLOADS_BASE}${gallery[0]}`} alt="Salon" />
+                    <img src={getMediaUrl(gallery[0])} alt="Salon" />
                   ) : (
                     <div className="sa2-about-img-fallback">
                       <IconScissors size={60} />
@@ -500,7 +500,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                 </div>
                 <div className="sa2-about-img-overlap">
                   {gallery[1] ? (
-                    <img src={`${UPLOADS_BASE}${gallery[1]}`} alt="Salon" />
+                    <img src={getMediaUrl(gallery[1])} alt="Salon" />
                   ) : (
                     <div className="sa2-about-img-fallback sa2-about-img-fallback-2">
                       <IconFlower size={40} />
@@ -698,7 +698,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                 return (
                   <div key={i} className={`sa2-gallery-cell ${sizeClass} reveal`}
                     style={{ transitionDelay: `${i * 40}ms` }}>
-                    <img src={`${UPLOADS_BASE}${url}`} alt={`Gallery ${i + 1}`} />
+                    <img src={getMediaUrl(url)} alt={`Gallery ${i + 1}`} />
                     <div className="sa2-gallery-overlay">
                       <IconSparkle size={22} />
                     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
-import { UPLOADS_BASE } from '../../../utils/constants'
+import { getMediaUrl } from '../../../utils/constants'
 import { buildWhatsAppLink } from '../../../utils/whatsapp'
 import useScrollReveal from '../../../hooks/useScrollReveal'
 import './photography.css'
@@ -145,7 +145,7 @@ export default function PhotographyTemplate({ data, website }) {
     const imgs = [
       ...portfolio.map(p => p.image).filter(Boolean),
       ...gallery,
-    ].map(img => `${UPLOADS_BASE}${img}`)
+    ].map(img => getMediaUrl(img))
     if (imgs.length >= 2) return imgs.slice(0, 5)
     return HERO_IMAGES
   }, [portfolio, gallery])
@@ -248,7 +248,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="ph-nav-inner">
           <div className="ph-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${UPLOADS_BASE}${data.logo}`} alt={studio} className="ph-nav-logo-img" />
+              <img src={getMediaUrl(data.logo)} alt={studio} className="ph-nav-logo-img" />
             ) : (
               <span className="ph-nav-logo-mark">{initials}</span>
             )}
@@ -405,9 +405,9 @@ ${message ? `\nMessage: ${message}` : ''}`
               <div className="ph-about-visual reveal">
                 <div className="ph-about-visual-inner">
                   {data.profile_image ? (
-                    <img src={`${UPLOADS_BASE}${data.profile_image}`} alt={studio} className="ph-about-visual-img" />
+                    <img src={getMediaUrl(data.profile_image)} alt={studio} className="ph-about-visual-img" />
                   ) : portfolio[0]?.image ? (
-                    <img src={`${UPLOADS_BASE}${portfolio[0].image}`} alt={studio} className="ph-about-visual-img" />
+                    <img src={getMediaUrl(portfolio[0].image)} alt={studio} className="ph-about-visual-img" />
                   ) : (
                     <div className="ph-about-visual-fallback"><IconCamera size={80} /></div>
                   )}
@@ -488,10 +488,10 @@ ${message ? `\nMessage: ${message}` : ''}`
                   key={i}
                   className={`ph-portfolio-item ${i === 0 || i === 5 ? 'large' : ''} reveal`}
                   style={{ transitionDelay: `${i * 60}ms` }}
-                  onClick={() => p.image && setLightbox(`${UPLOADS_BASE}${p.image}`)}
+                  onClick={() => p.image && setLightbox(getMediaUrl(p.image))}
                 >
                   {p.image ? (
-                    <img src={`${UPLOADS_BASE}${p.image}`} alt={p.title} className="ph-portfolio-img" />
+                    <img src={getMediaUrl(p.image)} alt={p.title} className="ph-portfolio-img" />
                   ) : (
                     <div className="ph-portfolio-placeholder"><IconImage size={60} /></div>
                   )}
@@ -612,8 +612,8 @@ ${message ? `\nMessage: ${message}` : ''}`
               {gallery.map((url, i) => (
                 <div key={i} className="ph-gallery-cell reveal"
                   style={{ transitionDelay: `${i * 50}ms` }}
-                  onClick={() => setLightbox(`${UPLOADS_BASE}${url}`)}>
-                  <img src={`${UPLOADS_BASE}${url}`} alt={`Gallery ${i + 1}`} />
+                  onClick={() => setLightbox(getMediaUrl(url))}>
+                  <img src={getMediaUrl(url)} alt={`Gallery ${i + 1}`} />
                   <div className="ph-gallery-hover" />
                 </div>
               ))}
@@ -718,7 +718,7 @@ ${message ? `\nMessage: ${message}` : ''}`
           {/* Brand — compact */}
           <div className="ph-footer-brand">
             {data.logo ? (
-              <img src={`${UPLOADS_BASE}${data.logo}`} alt={studio} className="ph-footer-logo" />
+              <img src={getMediaUrl(data.logo)} alt={studio} className="ph-footer-logo" />
             ) : (
               <div className="ph-footer-mark">{initials}</div>
             )}

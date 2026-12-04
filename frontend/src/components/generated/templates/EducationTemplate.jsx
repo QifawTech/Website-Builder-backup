@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
-import { UPLOADS_BASE } from '../../../utils/constants'
+import { getMediaUrl } from '../../../utils/constants'
 import { buildWhatsAppLink } from '../../../utils/whatsapp'
 import './education.css'
 
@@ -252,7 +252,7 @@ export default function EducationTemplate({ data, website }) {
     const imgs = [
       ...courses.map(c => c.image).filter(Boolean),
       ...gallery,
-    ].map(img => `${UPLOADS_BASE}${img}`)
+    ].map(img => getMediaUrl(img))
     if (imgs.length >= 2) return imgs.slice(0, 5)
     return HERO_IMAGES
   }, [courses, gallery])
@@ -334,7 +334,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="ed-nav-inner">
           <div className="ed-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${UPLOADS_BASE}${data.logo}`} alt={institute} className="ed-nav-logo-img" />
+              <img src={getMediaUrl(data.logo)} alt={institute} className="ed-nav-logo-img" />
             ) : (
               <span className="ed-nav-logo-mark">{initials}</span>
             )}
@@ -585,9 +585,9 @@ ${message ? `\nMessage: ${message}` : ''}`
               <div className="ed-about-right">
                 <div className="ed-about-frame">
                   {data.profile_image ? (
-                    <img src={`${UPLOADS_BASE}${data.profile_image}`} alt={institute} className="ed-about-img" />
+                    <img src={getMediaUrl(data.profile_image)} alt={institute} className="ed-about-img" />
                   ) : courses[0]?.image ? (
-                    <img src={`${UPLOADS_BASE}${courses[0].image}`} alt={institute} className="ed-about-img" />
+                    <img src={getMediaUrl(courses[0].image)} alt={institute} className="ed-about-img" />
                   ) : (
                     <div className="ed-about-img-fallback">
                       <IconCode size={80} />
@@ -743,7 +743,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                   <div key={i} className="ed-mentor-card">
                     <div className="ed-mentor-img-wrap">
                       {m.image ? (
-                        <img src={`${UPLOADS_BASE}${m.image}`} alt={name} className="ed-mentor-img" />
+                        <img src={getMediaUrl(m.image)} alt={name} className="ed-mentor-img" />
                       ) : (
                         <div className="ed-mentor-img-fallback">
                           <div className="ed-mentor-fallback-pattern" />
@@ -812,9 +812,9 @@ ${message ? `\nMessage: ${message}` : ''}`
                   <div
                     key={i}
                     className={`ed-gallery-cell ${sizeClass}`}
-                    onClick={() => setLightbox(`${UPLOADS_BASE}${url}`)}
+                    onClick={() => setLightbox(getMediaUrl(url))}
                   >
-                    <img src={`${UPLOADS_BASE}${url}`} alt={`Campus ${i + 1}`} />
+                    <img src={getMediaUrl(url)} alt={`Campus ${i + 1}`} />
                     <div className="ed-gallery-overlay">
                       <div className="ed-gallery-zoom">
                         <IconSparkle size={20} />
@@ -1019,7 +1019,7 @@ ${message ? `\nMessage: ${message}` : ''}`
             <div className="ed-footer-col ed-footer-col-brand">
               <div className="ed-footer-brand-row">
                 {data.logo ? (
-                  <img src={`${UPLOADS_BASE}${data.logo}`} alt={institute} className="ed-footer-logo" />
+                  <img src={getMediaUrl(data.logo)} alt={institute} className="ed-footer-logo" />
                 ) : (
                   <div className="ed-footer-mark">{initials}</div>
                 )}

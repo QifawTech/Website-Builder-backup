@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { UPLOADS_BASE } from '../../../utils/constants'
+import { getMediaUrl } from '../../../utils/constants'
 import { buildWhatsAppLink } from '../../../utils/whatsapp'
 import './medical.css'
 
@@ -157,7 +157,7 @@ export default function MedicalTemplate({ data, website }) {
 
   // ✅ Gallery — use uploaded images, else fallback to demo images
   const gallery = rawGallery.length > 0
-    ? rawGallery.map(img => `${UPLOADS_BASE}${img}`)
+    ? rawGallery.map(img => getMediaUrl(img))
     : HERO_IMAGES
 
   const features = Array.isArray(data.features) && data.features.length > 0
@@ -250,7 +250,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="md2-nav-inner">
           <div className="md2-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${UPLOADS_BASE}${data.logo}`} alt={clinic} className="md2-nav-logo-img" />
+              <img src={getMediaUrl(data.logo)} alt={clinic} className="md2-nav-logo-img" />
             ) : (
               <span className="md2-nav-logo-mark">{initials}</span>
             )}
@@ -333,18 +333,18 @@ ${message ? `\nMessage: ${message}` : ''}`
           <div className="md2-hero-visual">
             <div className="md2-hero-visual-main">
               {doctors[0]?.image ? (
-                <img src={`${UPLOADS_BASE}${doctors[0].image}`} alt={clinic} className="md2-hero-img" />
+                <img src={getMediaUrl(doctors[0].image)} alt={clinic} className="md2-hero-img" />
               ) : rawGallery[0] ? (
-                <img src={`${UPLOADS_BASE}${rawGallery[0]}`} alt={clinic} className="md2-hero-img" />
+                <img src={getMediaUrl(rawGallery[0])} alt={clinic} className="md2-hero-img" />
               ) : (
                 <img src={HERO_IMAGES[0]} alt={clinic} className="md2-hero-img" />
               )}
             </div>
             <div className="md2-hero-visual-sub">
               {doctors[1]?.image ? (
-                <img src={`${UPLOADS_BASE}${doctors[1].image}`} alt="" className="md2-hero-img-sm" />
+                <img src={getMediaUrl(doctors[1].image)} alt="" className="md2-hero-img-sm" />
               ) : rawGallery[1] ? (
-                <img src={`${UPLOADS_BASE}${rawGallery[1]}`} alt="" className="md2-hero-img-sm" />
+                <img src={getMediaUrl(rawGallery[1])} alt="" className="md2-hero-img-sm" />
               ) : (
                 <img src={HERO_IMAGES[1]} alt="" className="md2-hero-img-sm" />
               )}
@@ -567,7 +567,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                     <div className="md2-doctor-ring">
                       <div className="md2-doctor-img-wrap">
                         {d.image ? (
-                          <img src={`${UPLOADS_BASE}${d.image}`} alt={name} className="md2-doctor-img" />
+                          <img src={getMediaUrl(d.image)} alt={name} className="md2-doctor-img" />
                         ) : (
                           <div className="md2-doctor-img-fallback">{initials}</div>
                         )}
@@ -809,7 +809,7 @@ ${message ? `\nMessage: ${message}` : ''}`
           <div className="md2-footer-top">
             <div className="md2-footer-brand">
               {data.logo ? (
-                <img src={`${UPLOADS_BASE}${data.logo}`} alt={clinic} className="md2-footer-logo" />
+                <img src={getMediaUrl(data.logo)} alt={clinic} className="md2-footer-logo" />
               ) : (
                 <div className="md2-footer-mark">{initials}</div>
               )}

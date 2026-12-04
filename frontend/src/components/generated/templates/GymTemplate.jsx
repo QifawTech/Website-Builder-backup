@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { UPLOADS_BASE } from '../../../utils/constants'
+import { getMediaUrl } from '../../../utils/constants'
 import { buildWhatsAppLink } from '../../../utils/whatsapp'
 import './gym.css'
 
@@ -177,7 +177,7 @@ export default function GymTemplate({ data, website }) {
   const rawGallery = Array.isArray(data.gallery) ? data.gallery.filter(Boolean) : []
 
   const gallery = rawGallery.length > 0
-    ? rawGallery.map(img => `${UPLOADS_BASE}${img}`)
+    ? rawGallery.map(img => getMediaUrl(img))
     : STUDIO_IMAGES
 
   const features = Array.isArray(data.features) && data.features.length > 0
@@ -273,7 +273,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="gy-nav-inner">
           <div className="gy-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${UPLOADS_BASE}${data.logo}`} alt={gym} className="gy-nav-logo-img" />
+              <img src={getMediaUrl(data.logo)} alt={gym} className="gy-nav-logo-img" />
             ) : (
               <span className="gy-nav-logo-mark">{initials}</span>
             )}
@@ -487,9 +487,9 @@ ${message ? `\nMessage: ${message}` : ''}`
               <div className="gy-about-visual">
                 <div className="gy-about-visual-img">
                   {data.profile_image ? (
-                    <img src={`${UPLOADS_BASE}${data.profile_image}`} alt={gym} />
+                    <img src={getMediaUrl(data.profile_image)} alt={gym} />
                   ) : trainers[0]?.image ? (
-                    <img src={`${UPLOADS_BASE}${trainers[0].image}`} alt={gym} />
+                    <img src={getMediaUrl(trainers[0].image)} alt={gym} />
                   ) : (
                     <img src={STUDIO_IMAGES[0]} alt={gym} />
                   )}
@@ -562,7 +562,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                   <div className="gy-program-row-num">0{i + 1}</div>
                   <div className="gy-program-row-img">
                     {p.image ? (
-                      <img src={`${UPLOADS_BASE}${p.image}`} alt={p.name} />
+                      <img src={getMediaUrl(p.image)} alt={p.name} />
                     ) : (
                       <img src={STUDIO_IMAGES[i % STUDIO_IMAGES.length]} alt={p.name} />
                     )}
@@ -621,7 +621,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                   <div key={i} className="gy-trainer-card">
                     <div className="gy-trainer-img-wrap">
                       {t.image ? (
-                        <img src={`${UPLOADS_BASE}${t.image}`} alt={name} className="gy-trainer-img" />
+                        <img src={getMediaUrl(t.image)} alt={name} className="gy-trainer-img" />
                       ) : (
                         <div className="gy-trainer-img-fallback">{initials}</div>
                       )}
@@ -898,7 +898,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="gy-footer-inner">
           <div className="gy-footer-brand">
             {data.logo ? (
-              <img src={`${UPLOADS_BASE}${data.logo}`} alt={gym} className="gy-footer-logo" />
+              <img src={getMediaUrl(data.logo)} alt={gym} className="gy-footer-logo" />
             ) : (
               <div className="gy-footer-mark">{initials}</div>
             )}

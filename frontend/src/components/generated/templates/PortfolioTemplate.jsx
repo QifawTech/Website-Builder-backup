@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { UPLOADS_BASE } from '../../../utils/constants'
+import { getMediaUrl } from '../../../utils/constants'
 import { buildWhatsAppLink } from '../../../utils/whatsapp'
 import useScrollReveal from '../../../hooks/useScrollReveal'
 import { SkillLogo } from './TechIcons'
@@ -182,7 +182,7 @@ function ProjectCard3D({ project, index }) {
     >
       <div className="pt-project-image">
         {project.image ? (
-          <img src={`${UPLOADS_BASE}${project.image}`} alt={project.name} />
+          <img src={getMediaUrl(project.image)} alt={project.name} />
         ) : (
           <div className="pt-project-placeholder">
             <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -269,7 +269,7 @@ function HeroCard3D({ data, name, initials }) {
 
         <div className="pt-3d-avatar">
           {data.profile_image ? (
-            <img src={`${UPLOADS_BASE}${data.profile_image}`} alt={name} />
+            <img src={getMediaUrl(data.profile_image)} alt={name} />
           ) : (
             <div className="pt-3d-avatar-fallback">{initials}</div>
           )}
@@ -417,7 +417,7 @@ export default function PortfolioTemplate({ data, website }) {
             {data.resume && (
               <li>
                 <a
-                  href={`${UPLOADS_BASE}${data.resume}`}
+                  href={getMediaUrl(data.resume)}
                   download
                   target="_blank"
                   rel="noreferrer"
@@ -467,7 +467,7 @@ export default function PortfolioTemplate({ data, website }) {
 
             {data.resume && (
               <a
-                href={`${UPLOADS_BASE}${data.resume}`}
+                href={getMediaUrl(data.resume)}
                 download
                 target="_blank"
                 rel="noreferrer"
@@ -525,7 +525,7 @@ export default function PortfolioTemplate({ data, website }) {
 
             <div className="pt-hero-actions">
               {data.resume ? (
-                <a href={`${UPLOADS_BASE}${data.resume}`} download
+                <a href={getMediaUrl(data.resume)} download
                   target="_blank" rel="noreferrer" className="pt-btn pt-btn-primary">
                   <IconDownload size={16} /> Download Resume
                 </a>
@@ -582,7 +582,7 @@ export default function PortfolioTemplate({ data, website }) {
                   <div className="pt-about-image-glow" />
                   <div className="pt-about-image-ring" />
                   {data.profile_image ? (
-                    <img src={`${UPLOADS_BASE}${data.profile_image}`}
+                    <img src={getMediaUrl(data.profile_image)}
                       alt={name} className="pt-about-image pt-about-image-3d" />
                   ) : (
                     <div className="pt-about-image pt-about-image-fallback pt-about-image-3d">
@@ -685,7 +685,7 @@ export default function PortfolioTemplate({ data, website }) {
 
                 <div className="pt-about-ctas">
                   {data.resume && (
-                    <a href={`${UPLOADS_BASE}${data.resume}`} download
+                    <a href={getMediaUrl(data.resume)} download
                       target="_blank" rel="noreferrer" className="pt-btn pt-btn-primary">
                       <IconDownload size={15} /> Get Resume
                     </a>
@@ -836,7 +836,7 @@ export default function PortfolioTemplate({ data, website }) {
                   </p>
                 </div>
               </div>
-              <a href={`${UPLOADS_BASE}${data.resume}`} download
+              <a href={getMediaUrl(data.resume)} download
                 target="_blank" rel="noreferrer" className="pt-btn pt-btn-primary">
                 <IconDownload size={16} /> Download PDF
               </a>

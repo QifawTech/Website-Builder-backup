@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { websiteApi } from '../../api/websiteApi'
 import axiosClient from '../../api/axiosClient'
 import Loader from '../../components/common/Loader'
-import { UPLOADS_BASE } from '../../utils/constants'
+import { getMediaUrl } from '../../utils/constants'
 import WhatsAppFloat from '../../components/generated/WhatsAppFloat'
 import SiteFooter from '../../components/generated/SiteFooter'
 import PortfolioTemplate from '../../components/generated/templates/PortfolioTemplate'
@@ -245,10 +245,10 @@ export default function GeneratedWebsite() {
       <div className="gen-container">
         <header className="gen-hero">
           {d.profile_image && (
-            <img src={`${UPLOADS_BASE}${d.profile_image}`} alt="" className="gen-avatar" />
+            <img src={getMediaUrl(d.profile_image)} alt="" className="gen-avatar" />
           )}
           {d.logo && (
-            <img src={`${UPLOADS_BASE}${d.logo}`} alt="" className="gen-logo" />
+            <img src={getMediaUrl(d.logo)} alt="" className="gen-logo" />
           )}
           <h1 className="gen-title">{ownerName}</h1>
           {d.title && <p className="gen-subtitle">{d.title}</p>}
