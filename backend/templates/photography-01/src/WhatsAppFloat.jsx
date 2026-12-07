@@ -1,4 +1,4 @@
-import { buildWhatsAppLink } from '../../utils/whatsapp'
+import { buildWhatsAppLink } from './utils/whatsapp'
 
 export default function WhatsAppFloat({ number, name = 'me' }) {
   const link = buildWhatsAppLink(

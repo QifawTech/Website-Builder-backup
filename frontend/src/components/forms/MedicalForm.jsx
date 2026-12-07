@@ -250,7 +250,7 @@ export default function MedicalForm({ data, onChange }) {
               name: 'image',
               label: 'Photo',
               type: 'image',
-              folder: 'doctors',
+              folder: 'profile',
               help: 'Square or circular photos work best',
             },
           ]}

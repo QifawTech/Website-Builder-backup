@@ -535,6 +535,18 @@ ${message ? `\nMessage: ${message}` : ''}`
                       <div className="gy-about-meta-value">{data.working_hours}</div>
                     </div>
                   )}
+                  {data.facilities_count && (
+                    <div className="gy-about-meta-item">
+                      <div className="gy-about-meta-label">Facilities</div>
+                      <div className="gy-about-meta-value">{data.facilities_count}+ Equipment</div>
+                    </div>
+                  )}
+                  {data.trial_days && (
+                    <div className="gy-about-meta-item">
+                      <div className="gy-about-meta-label">Free Trial</div>
+                      <div className="gy-about-meta-value">{data.trial_days} Days</div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

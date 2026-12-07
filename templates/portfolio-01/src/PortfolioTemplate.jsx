@@ -1,29 +1,21 @@
 import { useEffect, useState, useRef } from 'react'
-import { getUploadsBase } from './utils/constants'
 import { buildWhatsAppLink } from './utils/whatsapp'
 import useScrollReveal from './hooks/useScrollReveal'
 import { SkillLogo } from './TechIcons'
 import './portfolio.css'
 
 const getImgUrl = (path) => {
-  if (!path) return '';
-  if (typeof path !== 'string') return path;
-  
-  // 1. Already full URL ah irundha (https://...), adha appadiye return pannu
-  if (path.startsWith('http')) return path;
-  
-  const base = (window.__UPLOADS_BASE__ || "https://d24e11dzjriy3b.cloudfront.net").replace(/\/$/, ''); 
-  
-  // 2. Path la /uploads/ irundha, base kooda sethu return pannu
-  if (path.startsWith('/uploads/')) return `${base}${path}`;
-  if (path.startsWith('uploads/')) return `${base}/${path}`;
-  
-  // 3. Vera path irundha, /uploads/ sethu return pannu
-  if (path.startsWith('/')) return `${base}/uploads${path}`;
-  
-  // 4. Filename mattum irundha
-  return `${base}/uploads/${path}`;
-};
+  if (!path || typeof path !== 'string') return ''
+  const trimmed = path.trim()
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
+    return trimmed
+  }
+  const base = (window.__UPLOADS_BASE__ || 'https://d24e11dzjriy3b.cloudfront.net').replace(/\/$/, '')
+  if (trimmed.startsWith('/uploads/')) return `${base}${trimmed}`
+  if (trimmed.startsWith('uploads/')) return `${base}/${trimmed}`
+  if (trimmed.startsWith('/')) return `${base}/uploads${trimmed}`
+  return `${base}/uploads/${trimmed}`
+}
 
 
 
@@ -95,6 +87,13 @@ const IconPhone = ({ size = 20 }) => (
 const IconWhatsApp = ({ size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="currentColor">
     <path d="M16 .4C7.2.4 0 7.6 0 16.4c0 2.9.8 5.6 2.1 7.9L0 32l7.8-2a15.9 15.9 0 0 0 8.2 2.2h.01c8.8 0 16-7.2 16-16S24.8.4 16 .4Zm0 29.2c-2.4 0-4.8-.7-6.8-1.9l-.5-.3-5 1.3 1.3-4.9-.3-.5a13.2 13.2 0 0 1-2-7c0-7.3 5.9-13.2 13.3-13.2 3.5 0 6.9 1.4 9.4 3.9a13.2 13.2 0 0 1 3.9 9.4c0 7.3-6 13.2-13.3 13.2Zm7.3-9.9c-.4-.2-2.4-1.2-2.7-1.3-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.3 1.6-.2.3-.5.3-.9.1-.4-.2-1.7-.6-3.2-2-1.2-1.1-2-2.4-2.2-2.8-.2-.4 0-.6.2-.8.2-.2.4-.5.6-.7.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7-.1-.2-.9-2.2-1.2-3-.3-.8-.7-.7-.9-.7h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.3 0 2 1.4 3.9 1.6 4.1.2.3 2.8 4.3 6.8 6 .9.4 1.7.7 2.3.8.9.3 1.8.3 2.5.2.8-.1 2.4-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.8-.5Z" />
+  </svg>
+)
+
+const IconClock = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" />
   </svg>
 )
 
@@ -197,7 +196,7 @@ function SkillChip3D({ name, delay = 0 }) {
 /* ============================================================
    PROJECT CARD — 3D perspective
    ============================================================ */
-function ProjectCard3D({ project, index, uploadsBase }) {
+function ProjectCard3D({ project }) {
   const { ref, style, onMouseMove, onMouseLeave } = use3DTilt(10, 1.02)
   return (
     <article
@@ -246,7 +245,7 @@ function ProjectCard3D({ project, index, uploadsBase }) {
 /* ============================================================
    HERO 3D CARD — Mouse parallax
    ============================================================ */
-function HeroCard3D({ data, name, initials, uploadsBase }) {
+function HeroCard3D({ data, name, initials }) {
   const wrapRef = useRef(null)
   const [rot, setRot] = useState({ x: 0, y: 0 })
   const [glow, setGlow] = useState({ x: 50, y: 50 })
@@ -336,8 +335,6 @@ function HeroCard3D({ data, name, initials, uploadsBase }) {
 
 
 export default function PortfolioTemplate({ data, website }) {
-  const uploadsBase = getUploadsBase(data)
-
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -399,15 +396,18 @@ export default function PortfolioTemplate({ data, website }) {
   const hasSkills = skillGroups.length > 0
   const totalSkills = skillGroups.reduce((n, g) => n + (g.items?.length || 0), 0)
 
-  // ✅ Static nav links for portfolio
+  const contactEmail = data.contact_email || data.email
+  const contactPhone = data.contact_phone || data.phone
+
+  // Dynamic nav links matching visible sections
   const navLinks = [
     { id: 'home', label: 'Home', Icon: IconHomeMenu },
-    { id: 'about', label: 'About', Icon: IconUserMenu },
-    { id: 'skills', label: 'Skills', Icon: IconCodeMenu },
-    { id: 'experience', label: 'Experience', Icon: IconBriefcaseMenu },
-    { id: 'projects', label: 'Projects', Icon: IconFolderMenu },
+    data.about && { id: 'about', label: 'About', Icon: IconUserMenu },
+    hasSkills && { id: 'skills', label: 'Skills', Icon: IconCodeMenu },
+    Array.isArray(data.experience) && data.experience.length > 0 && { id: 'experience', label: 'Experience', Icon: IconBriefcaseMenu },
+    Array.isArray(data.projects) && data.projects.length > 0 && { id: 'projects', label: 'Projects', Icon: IconFolderMenu },
     { id: 'contact', label: 'Contact', Icon: IconMailMenu },
-  ]
+  ].filter(Boolean)
 
   const sendContactMessage = (e) => {
     e.preventDefault()
@@ -593,7 +593,7 @@ export default function PortfolioTemplate({ data, website }) {
             </div>
           </div>
 
-          <HeroCard3D data={data} name={name} initials={initials} uploadsBase={uploadsBase} />
+          <HeroCard3D data={data} name={name} initials={initials} />
         </div>
 
         <div className="pt-hero-scroll">
@@ -836,7 +836,7 @@ export default function PortfolioTemplate({ data, website }) {
             <SectionHeader eyebrow="Featured Work" title="Projects I've Built" />
             <div className="pt-projects-grid">
               {data.projects.map((p, i) => (
-                <ProjectCard3D key={i} project={p} index={i} uploadsBase={uploadsBase} />
+                <ProjectCard3D key={i} project={p} />
               ))}
             </div>
           </div>
@@ -879,23 +879,41 @@ export default function PortfolioTemplate({ data, website }) {
 
           <div className="pt-contact-wrap">
             <div className="pt-contact-info">
-              {data.email && (
-                <a href={`mailto:${data.email}`} className="pt-contact-card pt-contact-card-3d reveal">
+              {data.contact_name && (
+                <div className="pt-contact-card pt-contact-card-3d reveal">
+                  <div className="pt-contact-icon"><IconUserMenu size={20} /></div>
+                  <div>
+                    <div className="pt-contact-label">Contact Person</div>
+                    <div className="pt-contact-value">{data.contact_name}</div>
+                  </div>
+                </div>
+              )}
+              {contactEmail && (
+                <a href={`mailto:${contactEmail}`} className="pt-contact-card pt-contact-card-3d reveal">
                   <div className="pt-contact-icon"><IconEmail /></div>
                   <div>
                     <div className="pt-contact-label">Email</div>
-                    <div className="pt-contact-value">{data.email}</div>
+                    <div className="pt-contact-value">{contactEmail}</div>
                   </div>
                 </a>
               )}
-              {data.phone && (
-                <a href={`tel:${data.phone}`} className="pt-contact-card pt-contact-card-3d reveal">
+              {contactPhone && (
+                <a href={`tel:${contactPhone}`} className="pt-contact-card pt-contact-card-3d reveal">
                   <div className="pt-contact-icon"><IconPhone /></div>
                   <div>
                     <div className="pt-contact-label">Phone</div>
-                    <div className="pt-contact-value">{data.phone}</div>
+                    <div className="pt-contact-value">{contactPhone}</div>
                   </div>
                 </a>
+              )}
+              {data.working_hours && (
+                <div className="pt-contact-card pt-contact-card-3d reveal">
+                  <div className="pt-contact-icon"><IconClock size={20} /></div>
+                  <div>
+                    <div className="pt-contact-label">Working Hours</div>
+                    <div className="pt-contact-value">{data.working_hours}</div>
+                  </div>
+                </div>
               )}
               {data.address && (
                 <div className="pt-contact-card pt-contact-card-3d reveal">
@@ -912,7 +930,7 @@ export default function PortfolioTemplate({ data, website }) {
                   <div className="pt-contact-icon pt-contact-icon-wa"><IconWhatsApp /></div>
                   <div>
                     <div className="pt-contact-label">WhatsApp</div>
-                    <div className="pt-contact-value">{data.whatsapp || data.phone}</div>
+                    <div className="pt-contact-value">{data.whatsapp || contactPhone}</div>
                   </div>
                 </a>
               )}

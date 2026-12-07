@@ -332,7 +332,9 @@ ${message ? `\nMessage: ${message}` : ''}`
           {/* Left: Image collage */}
           <div className="md2-hero-visual">
             <div className="md2-hero-visual-main">
-              {doctors[0]?.image ? (
+              {data.profile_image ? (
+                <img src={getMediaUrl(data.profile_image)} alt={clinic} className="md2-hero-img" />
+              ) : doctors[0]?.image ? (
                 <img src={getMediaUrl(doctors[0].image)} alt={clinic} className="md2-hero-img" />
               ) : rawGallery[0] ? (
                 <img src={getMediaUrl(rawGallery[0])} alt={clinic} className="md2-hero-img" />
@@ -484,6 +486,12 @@ ${message ? `\nMessage: ${message}` : ''}`
                     <div className="md2-about-meta-item">
                       <div className="md2-about-meta-label">Location</div>
                       <div className="md2-about-meta-value">{data.address}</div>
+                    </div>
+                  )}
+                  {data.ambulance && (
+                    <div className="md2-about-meta-item">
+                      <div className="md2-about-meta-label">Ambulance</div>
+                      <div className="md2-about-meta-value">{data.ambulance}</div>
                     </div>
                   )}
                 </div>

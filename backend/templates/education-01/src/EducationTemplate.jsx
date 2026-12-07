@@ -3,6 +3,33 @@ import { getUploadsBase } from './utils/constants'
 import { buildWhatsAppLink } from './utils/whatsapp'
 import './education.css'
 
+const getImgUrl = (path) => {
+  if (!path) return '';
+  if (typeof path !== 'string') return path;
+  
+  // 1. Already full URL ah irundha (https://...), adha appadiye return pannu
+  if (path.startsWith('http')) return path;
+  
+  const base = (window.__UPLOADS_BASE__ || "https://d24e11dzjriy3b.cloudfront.net").replace(/\/$/, ''); 
+  
+  // 2. Path la /uploads/ irundha, base kooda sethu return pannu
+  if (path.startsWith('/uploads/')) return `${base}${path}`;
+  if (path.startsWith('uploads/')) return `${base}/${path}`;
+  
+  // 3. Vera path irundha, /uploads/ sethu return pannu
+  if (path.startsWith('/')) return `${base}/uploads${path}`;
+  
+  // 4. Filename mattum irundha
+  return `${base}/uploads/${path}`;
+};
+
+
+
+
+
+
+
+
 /* ============ Hero fallback images ============ */
 const HERO_IMAGES = [
   'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1920&q=80',
@@ -222,6 +249,8 @@ function TiltCard({ children, className = '' }) {
 /* ============================================================
    MAIN TEMPLATE
    ============================================================ */
+
+
 export default function EducationTemplate({ data, website }) {
   const uploadsBase = getUploadsBase(data)
 
@@ -254,7 +283,7 @@ export default function EducationTemplate({ data, website }) {
     const imgs = [
       ...courses.map(c => c.image).filter(Boolean),
       ...gallery,
-    ].map(img => `${uploadsBase}${img}`)
+    ].map(img => getImgUrl(img))
     if (imgs.length >= 2) return imgs.slice(0, 5)
     return HERO_IMAGES
   }, [courses, gallery, uploadsBase])
@@ -282,6 +311,7 @@ export default function EducationTemplate({ data, website }) {
     return () => window.removeEventListener('keydown', onEsc)
   }, [lightbox])
 
+  // ✅ FIXED: Native scrollIntoView (Perfect Section Landing)
   const scrollTo = (id) => {
     const el = document.getElementById(id)
     if (el) {
@@ -297,6 +327,7 @@ export default function EducationTemplate({ data, website }) {
     `Hi ${institute}, I'd like to enquire about your courses.`
   )
 
+  // ✅ Static Nav Links
   const navLinks = [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About' },
@@ -308,6 +339,7 @@ export default function EducationTemplate({ data, website }) {
     { id: 'contact', label: 'Contact' },
   ]
 
+  // ✅ Static Socials
   const socials = [
     { url: data.social_instagram || '#', Icon: IconInstagram, label: 'Instagram' },
     { url: data.social_facebook || '#', Icon: IconFacebook, label: 'Facebook' },
@@ -338,7 +370,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="ed-nav-inner">
           <div className="ed-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${uploadsBase}${data.logo}`} alt={institute} className="ed-nav-logo-img" />
+              <img src={getImgUrl((data.logo))} alt={institute} className="ed-nav-logo-img" />
             ) : (
               <span className="ed-nav-logo-mark">{initials}</span>
             )}
@@ -450,13 +482,12 @@ ${message ? `\nMessage: ${message}` : ''}`
                   : 'Learn from industry veterans, build real products, and get placed at top companies.'}
               </p>
 
-              {/* ✅ FIXED: Buttons color and text visibility */}
               <div className="ed-hero-actions ed-anim-fadeup" style={{ animationDelay: '0.9s' }}>
-                <button className="ed-btn ed-btn-primary" onClick={() => scrollTo('courses')} style={{ background: '#0f172a', color: '#ffffff', border: 'none' }}>
+                <button className="ed-btn ed-btn-primary" onClick={() => scrollTo('courses')}>
                   Explore Courses <IconArrow size={15} />
                 </button>
                 {waLink && (
-                  <a href={waLink} target="_blank" rel="noreferrer" className="ed-btn ed-btn-ghost" style={{ background: '#ffffff', color: '#0f172a', border: '1px solid #e2e8f0' }}>
+                  <a href={waLink} target="_blank" rel="noreferrer" className="ed-btn ed-btn-ghost">
                     <IconWhatsApp size={15} /> Talk to Counsellor
                   </a>
                 )}
@@ -590,9 +621,9 @@ ${message ? `\nMessage: ${message}` : ''}`
               <div className="ed-about-right">
                 <div className="ed-about-frame">
                   {data.profile_image ? (
-                    <img src={`${uploadsBase}${data.profile_image}`} alt={institute} className="ed-about-img" />
+                    <img src={getImgUrl((data.profile_image))} alt={institute} className="ed-about-img" />
                   ) : courses[0]?.image ? (
-                    <img src={`${uploadsBase}${courses[0].image}`} alt={institute} className="ed-about-img" />
+                    <img src={getImgUrl((courses[0].image))} alt={institute} className="ed-about-img" />
                   ) : (
                     <div className="ed-about-img-fallback">
                       <IconCode size={80} />
@@ -748,7 +779,7 @@ ${message ? `\nMessage: ${message}` : ''}`
                   <div key={i} className="ed-mentor-card">
                     <div className="ed-mentor-img-wrap">
                       {m.image ? (
-                        <img src={`${uploadsBase}${m.image}`} alt={name} className="ed-mentor-img" />
+                        <img src={getImgUrl((m.image))} alt={name} className="ed-mentor-img" />
                       ) : (
                         <div className="ed-mentor-img-fallback">
                           <div className="ed-mentor-fallback-pattern" />
@@ -817,9 +848,9 @@ ${message ? `\nMessage: ${message}` : ''}`
                   <div
                     key={i}
                     className={`ed-gallery-cell ${sizeClass}`}
-                    onClick={() => setLightbox(`${uploadsBase}${url}`)}
+                    onClick={() => setLightbox(getImgUrl(url))}
                   >
-                    <img src={`${uploadsBase}${url}`} alt={`Campus ${i + 1}`} />
+                    <img src={getImgUrl((url))} alt={`Campus ${i + 1}`} />
                     <div className="ed-gallery-overlay">
                       <div className="ed-gallery-zoom">
                         <IconSparkle size={20} />
@@ -924,6 +955,15 @@ ${message ? `\nMessage: ${message}` : ''}`
                     </span>
                   </div>
                 )}
+                {data.working_hours && (
+                  <div className="ed-contact-card">
+                    <span className="ed-contact-icon"><IconClock size={18} /></span>
+                    <span className="ed-contact-text">
+                      <small>Hours</small>
+                      <span>{data.working_hours}</span>
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1024,7 +1064,7 @@ ${message ? `\nMessage: ${message}` : ''}`
             <div className="ed-footer-col ed-footer-col-brand">
               <div className="ed-footer-brand-row">
                 {data.logo ? (
-                  <img src={`${uploadsBase}${data.logo}`} alt={institute} className="ed-footer-logo" />
+                  <img src={getImgUrl((data.logo))} alt={institute} className="ed-footer-logo" />
                 ) : (
                   <div className="ed-footer-mark">{initials}</div>
                 )}
@@ -1163,7 +1203,7 @@ ${message ? `\nMessage: ${message}` : ''}`
               <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
-          <img src={lightbox} alt="Preview" className="ed-lightbox-img" onClick={e => e.stopPropagation()} />
+          <img src={getImgUrl(lightbox)} alt="Preview" className="ed-lightbox-img" onClick={e => e.stopPropagation()} />
         </div>
       )}
     </div>

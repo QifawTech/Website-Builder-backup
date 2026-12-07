@@ -459,6 +459,15 @@ ${message ? `\nMessage: ${message}` : ''}`
                       </div>
                     </div>
                   )}
+                  {data.appointment_info && (
+                    <div className="ph-about-meta-item">
+                      <div className="ph-about-meta-icon"><IconCamera size={18} /></div>
+                      <div>
+                        <div className="ph-about-meta-label">Booking Info</div>
+                        <div className="ph-about-meta-value">{data.appointment_info}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {waLink && (

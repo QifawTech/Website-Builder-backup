@@ -172,7 +172,7 @@ export default function RealEstateForm({ data, onChange }) {
             { name: 'beds', label: 'Bedrooms', type: 'text', placeholder: 'e.g. 4 Beds' },
             { name: 'area', label: 'Area / Size', type: 'text', placeholder: 'e.g. 2500 sqft' },
             { name: 'status', label: 'Availability', type: 'select', placeholder: 'Select status', options: AVAILABILITY_STATUS },
-            { name: 'image', label: 'Property Image', type: 'image' },
+            { name: 'image', label: 'Property Image', type: 'image', folder: 'property' },
             { name: 'description', label: 'Description', type: 'textarea', placeholder: 'Key features and amenities...' },
           ]}
         />

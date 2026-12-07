@@ -178,18 +178,20 @@ def render_template(template_name, form_data, cloudfront_base, username=None):
     username_json = json.dumps(resolved_username)
     site_data_pattern = r'window\.__SITE_DATA__\s*=\s*\{.*?\};'
 
+    render_context = {
+        **fixed_data,
+        "form_data": fixed_data,
+        "images": images,
+        "uploads_base": cloudfront_base,
+        "template_slug": clean_name,
+        "title": title,
+        "favicon_url": favicon_url,
+        "username": resolved_username,
+    }
+
     try:
         template = env.get_template(template_path)
-        html_output = template.render(
-            **fixed_data,
-            form_data=fixed_data,
-            images=images,
-            uploads_base=cloudfront_base,
-            template_slug=clean_name,
-            title=title,
-            favicon_url=favicon_url,
-            username=resolved_username,
-        )
+        html_output = template.render(**render_context)
         if "window.__SITE_DATA__" in html_output:
             # Overwrite any hardcoded or previously baked SITE_DATA in the template file
             html_output = re.sub(site_data_pattern, f'window.__SITE_DATA__ = {new_site_data_json};', html_output, flags=re.DOTALL)
@@ -216,13 +218,4 @@ def render_template(template_name, form_data, cloudfront_base, username=None):
     except Exception:
         # Fallback to universal template with CloudFront assets
         fallback = Template(DEFAULT_HTML_TEMPLATE)
-        return fallback.render(
-            **fixed_data,
-            form_data=fixed_data,
-            images=images,
-            uploads_base=cloudfront_base,
-            template_slug=clean_name,
-            title=title,
-            favicon_url=favicon_url,
-            username=resolved_username,
-        )
+        return fallback.render(**render_context)

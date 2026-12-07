@@ -209,7 +209,7 @@ export default function GymForm({ data, onChange }) {
               name: 'image',
               label: 'Program Image',
               type: 'image',
-              folder: 'programs',
+              folder: 'gallery',
             },
           ]}
         />
@@ -262,7 +262,7 @@ export default function GymForm({ data, onChange }) {
               name: 'image',
               label: 'Photo',
               type: 'image',
-              folder: 'trainers',
+              folder: 'profile',
             },
           ]}
         />

@@ -121,6 +121,20 @@ class TestHeadBranding(unittest.TestCase):
             out,
         )
 
+    def test_render_template_handles_title_field_in_form_data(self):
+        html_out = render_template(
+            "portfolio-01",
+            {
+                "full_name": "Aslam Khan",
+                "title": "Full Stack Developer",
+                "username": "ignored_form_username",
+            },
+            "https://d24e11dzjriy3b.cloudfront.net",
+            username="portfoliotest1",
+        )
+        self.assertIn("<title>portfoliotest1</title>", html_out)
+        self.assertIn('"title": "Full Stack Developer"', html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

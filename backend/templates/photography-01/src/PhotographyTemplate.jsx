@@ -2,7 +2,24 @@ import { useEffect, useState, useMemo, useRef } from 'react'
 import { getUploadsBase } from './utils/constants'
 import { buildWhatsAppLink } from './utils/whatsapp'
 import useScrollReveal from './hooks/useScrollReveal'
+import WhatsAppFloat from './WhatsAppFloat' // ✅ ADD PANNIRUKEN
 import './photography.css'
+
+const getImgUrl = (path) => {
+  if (!path) return '';
+  if (typeof path !== 'string') return path;
+  
+  if (path.startsWith('http')) return path;
+  
+  const base = (window.__UPLOADS_BASE__ || "https://d24e11dzjriy3b.cloudfront.net").replace(/\/$/, ''); 
+  
+  if (path.startsWith('/uploads/')) return `${base}${path}`;
+  if (path.startsWith('uploads/')) return `${base}/${path}`;
+  
+  if (path.startsWith('/')) return `${base}/uploads${path}`;
+  
+  return `${base}/uploads/${path}`;
+};
 
 /* ============ Hero fallback images ============ */
 const HERO_IMAGES = [
@@ -13,26 +30,22 @@ const HERO_IMAGES = [
 
 /* ============ Icons ============ */
 const IconArrow = ({ size = 14 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
   </svg>
 )
 const IconPin = ({ size = 14 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
   </svg>
 )
 const IconPhone = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
   </svg>
 )
 const IconEmail = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
     <polyline points="22,6 12,13 2,6" />
   </svg>
@@ -43,15 +56,13 @@ const IconWhatsApp = ({ size = 18 }) => (
   </svg>
 )
 const IconCamera = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
     <circle cx="12" cy="13" r="4" />
   </svg>
 )
 const IconAperture = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10" />
     <line x1="14.31" y1="8" x2="20.05" y2="17.94" />
     <line x1="9.69" y1="8" x2="21.17" y2="8" />
@@ -62,8 +73,7 @@ const IconAperture = ({ size = 22 }) => (
   </svg>
 )
 const IconImage = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <rect x="3" y="3" width="18" height="18" rx="2" />
     <circle cx="8.5" cy="8.5" r="1.5" />
     <polyline points="21 15 16 10 5 21" />
@@ -122,9 +132,22 @@ function AnimatedCounter({ value, duration = 1800 }) {
 /* ============================================================
    MAIN TEMPLATE
    ============================================================ */
-export default function PhotographyTemplate({ data, website }) {
-  // ✅ Get uploads base from config
-  const uploadsBase = getUploadsBase(data)
+// ✅ showWhatsapp prop ah add panniruken
+export default function PhotographyTemplate({ data: propData, website, showWhatsapp }) {
+  // ✅ 1. Window data or Prop data ah edukkanum
+  const data = window.__SITE_DATA__ || propData || {};
+  
+  // ✅ 2. Uploads Base ah correct ah set pannanum
+  const uploadsBase = window.__UPLOADS_BASE__ || getUploadsBase(data) || "https://d24e11dzjriy3b.cloudfront.net";
+
+  // ✅ 3. Image URL Helper (Missing /uploads/ and Slash fix)
+  const getImgUrl = (path) => {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    const base = uploadsBase.replace(/\/$/, ''); // Remove trailing slash
+    const cleanPath = path.startsWith('/') ? path : `/${path}`; // Ensure leading slash
+    return `${base}${cleanPath}`;
+  }
 
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -148,7 +171,7 @@ export default function PhotographyTemplate({ data, website }) {
     const imgs = [
       ...portfolio.map(p => p.image).filter(Boolean),
       ...gallery,
-    ].map(img => `${uploadsBase}${img}`)
+    ].map(img => getImgUrl(img))
     if (imgs.length >= 2) return imgs.slice(0, 5)
     return HERO_IMAGES
   }, [portfolio, gallery, uploadsBase])
@@ -244,7 +267,8 @@ ${message ? `\nMessage: ${message}` : ''}`
   }
 
   const heroWords = (data.tagline || 'Capturing Moments That Last Forever').split(' ')
-  const accentWords = ['Moments', 'Forever', 'Stories', 'Story', 'Life', 'Last']
+  // ✅ Text Color Fix: Ellam lowercase ah vachu check pandrom
+  const accentWords = ['moments', 'forever', 'stories', 'story', 'life', 'last', 'memories', 'capturing', 'creating']
 
   return (
     <div className="ph-root">
@@ -253,7 +277,7 @@ ${message ? `\nMessage: ${message}` : ''}`
         <div className="ph-nav-inner">
           <div className="ph-nav-logo" onClick={() => scrollTo('home')}>
             {data.logo ? (
-              <img src={`${uploadsBase}${data.logo}`} alt={studio} className="ph-nav-logo-img" />
+              <img src={getImgUrl((data.logo))} alt={studio} className="ph-nav-logo-img" />
             ) : (
               <span className="ph-nav-logo-mark">{initials}</span>
             )}
@@ -346,7 +370,7 @@ ${message ? `\nMessage: ${message}` : ''}`
 
           <h1 className="ph-hero-title ph-anim-fadeup" style={{ animationDelay: '0.1s' }}>
             {heroWords.map((word, i) => {
-              const clean = word.replace(/[^\w]/g, '')
+              const clean = word.replace(/[^\w]/g, '').toLowerCase()
               return (
                 <span key={i} className="ph-word-wrap">
                   <span className="ph-word" style={{ animationDelay: `${0.2 + i * 0.08}s` }}>
@@ -410,9 +434,9 @@ ${message ? `\nMessage: ${message}` : ''}`
               <div className="ph-about-visual reveal">
                 <div className="ph-about-visual-inner">
                   {data.profile_image ? (
-                    <img src={`${uploadsBase}${data.profile_image}`} alt={studio} className="ph-about-visual-img" />
+                    <img src={getImgUrl((data.profile_image))} alt={studio} className="ph-about-visual-img" />
                   ) : portfolio[0]?.image ? (
-                    <img src={`${uploadsBase}${portfolio[0].image}`} alt={studio} className="ph-about-visual-img" />
+                    <img src={getImgUrl((portfolio[0].image))} alt={studio} className="ph-about-visual-img" />
                   ) : (
                     <div className="ph-about-visual-fallback"><IconCamera size={80} /></div>
                   )}
@@ -464,6 +488,15 @@ ${message ? `\nMessage: ${message}` : ''}`
                       </div>
                     </div>
                   )}
+                  {data.appointment_info && (
+                    <div className="ph-about-meta-item">
+                      <div className="ph-about-meta-icon"><IconCamera size={18} /></div>
+                      <div>
+                        <div className="ph-about-meta-label">Booking Info</div>
+                        <div className="ph-about-meta-value">{data.appointment_info}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {waLink && (
@@ -493,10 +526,10 @@ ${message ? `\nMessage: ${message}` : ''}`
                   key={i}
                   className={`ph-portfolio-item ${i === 0 || i === 5 ? 'large' : ''} reveal`}
                   style={{ transitionDelay: `${i * 60}ms` }}
-                  onClick={() => p.image && setLightbox(`${uploadsBase}${p.image}`)}
+                  onClick={() => p.image && setLightbox(getImgUrl(p.image))}
                 >
                   {p.image ? (
-                    <img src={`${uploadsBase}${p.image}`} alt={p.title} className="ph-portfolio-img" />
+                    <img src={getImgUrl((p.image))} alt={p.title} className="ph-portfolio-img" />
                   ) : (
                     <div className="ph-portfolio-placeholder"><IconImage size={60} /></div>
                   )}
@@ -617,8 +650,8 @@ ${message ? `\nMessage: ${message}` : ''}`
               {gallery.map((url, i) => (
                 <div key={i} className="ph-gallery-cell reveal"
                   style={{ transitionDelay: `${i * 50}ms` }}
-                  onClick={() => setLightbox(`${uploadsBase}${url}`)}>
-                  <img src={`${uploadsBase}${url}`} alt={`Gallery ${i + 1}`} />
+                  onClick={() => setLightbox(getImgUrl(url))}>
+                  <img src={getImgUrl((url))} alt={`Gallery ${i + 1}`} />
                   <div className="ph-gallery-hover" />
                 </div>
               ))}
@@ -723,7 +756,7 @@ ${message ? `\nMessage: ${message}` : ''}`
           {/* Brand — compact */}
           <div className="ph-footer-brand">
             {data.logo ? (
-              <img src={`${uploadsBase}${data.logo}`} alt={studio} className="ph-footer-logo" />
+              <img src={getImgUrl((data.logo))} alt={studio} className="ph-footer-logo" />
             ) : (
               <div className="ph-footer-mark">{initials}</div>
             )}
@@ -819,8 +852,16 @@ ${message ? `\nMessage: ${message}` : ''}`
       {lightbox && (
         <div className="ph-lightbox" onClick={() => setLightbox(null)}>
           <button className="ph-lightbox-close" onClick={() => setLightbox(null)}>✕</button>
-          <img src={lightbox} alt="Preview" className="ph-lightbox-img" onClick={e => e.stopPropagation()} />
+          <img src={getImgUrl(lightbox)} alt="Preview" className="ph-lightbox-img" onClick={e => e.stopPropagation()} />
         </div>
+      )}
+
+      {/* ✅ WHATSAPP FLOAT BUTTON ADD PANNIRUKEN */}
+      {showWhatsapp && (
+        <WhatsAppFloat
+          number={data.whatsapp || data.phone}
+          name={data.studio_name || data.photographer_name || 'us'}
+        />
       )}
     </div>
   )

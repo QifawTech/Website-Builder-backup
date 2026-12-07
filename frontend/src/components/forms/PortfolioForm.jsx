@@ -84,7 +84,7 @@ export default function PortfolioForm({ data, onChange }) {
           itemFields={[
             { name: 'name', label: 'Project Name', type: 'text', placeholder: 'My Awesome App' },
             { name: 'url', label: 'Live Link (Optional)', type: 'url', placeholder: 'https://...' },
-            { name: 'image', label: 'Project Image', type: 'image' },
+            { name: 'image', label: 'Project Image', type: 'image', folder: 'project' },
             { name: 'description', label: 'Description', type: 'textarea', placeholder: 'What does this project do?' },
           ]}
         />
@@ -213,7 +213,7 @@ function SkillsGroupInput({ value, onChange }) {
           </div>
 
           <div className="skgroup-hint">
-            Tip: type "React" → logo automatic-a match aagum template la.
+            Tip: Type a skill like "React" or "Python" and press Enter — matching icons are added automatically.
           </div>
         </div>
       ))}

@@ -919,6 +919,15 @@ ${message ? `\nMessage: ${message}` : ''}`
                     </span>
                   </div>
                 )}
+                {data.working_hours && (
+                  <div className="ed-contact-card">
+                    <span className="ed-contact-icon"><IconClock size={18} /></span>
+                    <span className="ed-contact-text">
+                      <small>Hours</small>
+                      <span>{data.working_hours}</span>
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 

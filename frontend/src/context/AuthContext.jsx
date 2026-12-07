@@ -3,6 +3,14 @@ import { authApi } from '../api/authApi'
 
 const AuthContext = createContext(null)
 
+const clearSessionBuilderCache = () => {
+  localStorage.removeItem('wb_selected_template')
+  localStorage.removeItem('wb_website_id')
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith('wb_form_draft'))
+    .forEach((k) => localStorage.removeItem(k))
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(() => localStorage.getItem('token'))
@@ -24,6 +32,7 @@ export function AuthProvider({ children }) {
      LOGIN — saves token + user
      ============================================================ */
   const login = async (username, password) => {
+    clearSessionBuilderCache()
     const res = await authApi.login({ username, password })
     const data = res.data?.data || {}
 
@@ -55,6 +64,7 @@ export function AuthProvider({ children }) {
     } catch {}
     localStorage.removeItem('token')
     localStorage.removeItem('user')
+    clearSessionBuilderCache()
     setToken(null)
     setUser(null)
   }

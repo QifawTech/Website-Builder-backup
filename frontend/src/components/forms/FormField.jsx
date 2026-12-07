@@ -1,6 +1,7 @@
 /**
  * Shared form field components used by all category forms.
  */
+import { useState } from 'react'
 import { IconUpload, IconPlus, IconTrash } from '../dashboard/Icons'
 import { uploadApi } from '../../api/uploadApi'
 import { useNotify } from '../../context/NotificationContext'
@@ -84,37 +85,56 @@ export function TagsInput({ label, name, value = [], onChange, placeholder = 'Ty
 /* ------------ Single image upload ------------ */
 export function ImageUpload({ label, name, value, onChange, folder = 'gallery' }) {
   const notify = useNotify()
+  const [uploading, setUploading] = useState(false)
 
   const handle = async (file) => {
     if (!file) return
+    setUploading(true)
     try {
       const res = await uploadApi.uploadImage(file, folder)
       onChange(name, res.data?.data?.url || '')
       notify.success('Image uploaded')
     } catch (e) {
       notify.error(e?.response?.data?.message || 'Upload failed')
+    } finally {
+      setUploading(false)
     }
   }
 
   return (
-    <div className="ff-image-upload">
+    <div className="ff">
       <label className="ff-label">{label}</label>
-      
-      <div className="ff-image-box">
+      <div className="ff-img-upload">
         {value ? (
-          <img 
-            src={getFullUrl(value)} // ✅ Ithu dhaan main fix
-            alt={label} 
-            className="ff-image-preview" 
-          />
-        ) : (
-          <div className="ff-image-placeholder">
-            <span>No Image</span>
+          <div className="ff-img-preview">
+            <img src={getFullUrl(value)} alt={label} />
           </div>
+        ) : (
+          <div className="ff-img-empty">No Image</div>
+        )}
+        <label className="ff-img-btn">
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            disabled={uploading}
+            onChange={(e) => {
+              handle(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
+          <IconUpload size={14} /> {uploading ? 'Uploading...' : value ? 'Change Image' : 'Upload Image'}
+        </label>
+        {value && (
+          <button
+            type="button"
+            className="ff-img-btn ff-img-btn-sm"
+            onClick={() => onChange(name, '')}
+          >
+            <IconTrash size={13} /> Remove
+          </button>
         )}
       </div>
-
-      {/* Upload Button code ... */}
     </div>
   )
 }
@@ -214,10 +234,10 @@ export function DynamicList({
   const remove = (i) => onChange(name, value.filter((_, x) => x !== i))
 
   const notify = useNotify()
-  const uploadImg = async (i, key, file) => {
+  const uploadImg = async (i, key, file, folder = 'gallery') => {
     if (!file) return
     try {
-      const res = await uploadApi.uploadImage(file, 'gallery')
+      const res = await uploadApi.uploadImage(file, folder)
       update(i, key, res.data?.data?.url || '')
       notify.success('Uploaded')
     } catch { notify.error('Upload failed') }
@@ -272,7 +292,10 @@ export function DynamicList({
                       )}
                       <label className="ff-img-btn ff-img-btn-sm">
                         <input type="file" accept="image/*" hidden
-                          onChange={(e) => uploadImg(i, f.name, e.target.files[0])} />
+                          onChange={(e) => {
+                            uploadImg(i, f.name, e.target.files?.[0], f.folder || 'gallery')
+                            e.target.value = ''
+                          }} />
                         <IconUpload size={12} /> {item[f.name] ? 'Change' : 'Upload'}
                       </label>
                     </div>

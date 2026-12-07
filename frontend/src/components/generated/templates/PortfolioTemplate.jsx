@@ -71,6 +71,13 @@ const IconWhatsApp = ({ size = 20 }) => (
   </svg>
 )
 
+const IconClock = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" />
+  </svg>
+)
+
 /* ========== MENU ICONS (Mobile Drawer) ========== */
 const IconHomeMenu = ({ size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -367,6 +374,9 @@ export default function PortfolioTemplate({ data, website }) {
 
   const hasSkills = skillGroups.length > 0
   const totalSkills = skillGroups.reduce((n, g) => n + (g.items?.length || 0), 0)
+
+  const contactEmail = data.contact_email || data.email
+  const contactPhone = data.contact_phone || data.phone
 
   const navLinks = [
     { id: 'home', label: 'Home', Icon: IconHomeMenu },
@@ -852,23 +862,41 @@ export default function PortfolioTemplate({ data, website }) {
 
           <div className="pt-contact-wrap">
             <div className="pt-contact-info">
-              {data.email && (
-                <a href={`mailto:${data.email}`} className="pt-contact-card pt-contact-card-3d reveal">
+              {data.contact_name && (
+                <div className="pt-contact-card pt-contact-card-3d reveal">
+                  <div className="pt-contact-icon"><IconUserMenu size={20} /></div>
+                  <div>
+                    <div className="pt-contact-label">Contact Person</div>
+                    <div className="pt-contact-value">{data.contact_name}</div>
+                  </div>
+                </div>
+              )}
+              {contactEmail && (
+                <a href={`mailto:${contactEmail}`} className="pt-contact-card pt-contact-card-3d reveal">
                   <div className="pt-contact-icon"><IconEmail /></div>
                   <div>
                     <div className="pt-contact-label">Email</div>
-                    <div className="pt-contact-value">{data.email}</div>
+                    <div className="pt-contact-value">{contactEmail}</div>
                   </div>
                 </a>
               )}
-              {data.phone && (
-                <a href={`tel:${data.phone}`} className="pt-contact-card pt-contact-card-3d reveal">
+              {contactPhone && (
+                <a href={`tel:${contactPhone}`} className="pt-contact-card pt-contact-card-3d reveal">
                   <div className="pt-contact-icon"><IconPhone /></div>
                   <div>
                     <div className="pt-contact-label">Phone</div>
-                    <div className="pt-contact-value">{data.phone}</div>
+                    <div className="pt-contact-value">{contactPhone}</div>
                   </div>
                 </a>
+              )}
+              {data.working_hours && (
+                <div className="pt-contact-card pt-contact-card-3d reveal">
+                  <div className="pt-contact-icon"><IconClock size={20} /></div>
+                  <div>
+                    <div className="pt-contact-label">Working Hours</div>
+                    <div className="pt-contact-value">{data.working_hours}</div>
+                  </div>
+                </div>
               )}
               {data.address && (
                 <div className="pt-contact-card pt-contact-card-3d reveal">
@@ -885,7 +913,7 @@ export default function PortfolioTemplate({ data, website }) {
                   <div className="pt-contact-icon pt-contact-icon-wa"><IconWhatsApp /></div>
                   <div>
                     <div className="pt-contact-label">WhatsApp</div>
-                    <div className="pt-contact-value">{data.whatsapp || data.phone}</div>
+                    <div className="pt-contact-value">{data.whatsapp || contactPhone}</div>
                   </div>
                 </a>
               )}

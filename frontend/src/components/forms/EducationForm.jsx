@@ -268,7 +268,7 @@ export default function EducationForm({ data, onChange }) {
               name: 'image',
               label: 'Photo',
               type: 'image',
-              folder: 'mentors',
+              folder: 'profile',
             },
           ]}
         />

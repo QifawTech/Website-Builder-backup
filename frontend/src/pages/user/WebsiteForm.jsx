@@ -58,14 +58,18 @@ export default function WebsiteForm() {
   const [planFlagsLoading, setPlanFlagsLoading] = useState(true)
 
   const slug = user?.category?.slug
+  const userId = user?.id || user?._id || ''
   const entry = FORM_MAP[slug]
-  const DRAFT_KEY = slug ? `wb_form_draft_${slug}` : 'wb_form_draft'
+  const DRAFT_KEY = userId && slug ? `wb_form_draft_${userId}_${slug}` : ''
 
   useEffect(() => {
-    (async () => {
+    if (!userId) return
+    let active = true
+    ;(async () => {
       try {
         const res = await websiteApi.list().catch(() => null)
         const existing = res?.data?.data?.websites?.[0]
+        if (!active) return
         if (existing) {
           setWebsite(existing) // ✅ Website object save pandrom
           setIsPublished(existing.status === 'published') // ✅ Status check pandrom
@@ -75,16 +79,18 @@ export default function WebsiteForm() {
           return
         }
 
-        const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')
-        if (draft && typeof draft === 'object') {
-          setFormData(draft)
-        }
+        setWebsite(null)
+        setIsPublished(false)
+        setExistingWebsiteId(null)
+        const draft = DRAFT_KEY ? JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null') : null
+        setFormData(draft && typeof draft === 'object' ? draft : {})
         setMode('edit')
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     })()
-  }, [DRAFT_KEY])
+    return () => { active = false }
+  }, [userId, DRAFT_KEY])
 
   useEffect(() => {
     const loadPlanFlags = async () => {
@@ -122,7 +128,9 @@ export default function WebsiteForm() {
   })()
 
   const saveDraft = () => {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(formData))
+    if (DRAFT_KEY) {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(formData))
+    }
     notify.success('Draft saved')
   }
 
@@ -165,7 +173,9 @@ export default function WebsiteForm() {
             notify.error("Website ID missing")
             return
         }
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(dataToSave))
+        if (DRAFT_KEY) {
+          localStorage.removeItem(DRAFT_KEY)
+        }
         notify.success('Form saved! Proceed to payment.')
         
         navigate(`/dashboard/checkout?id=${newId}`)
