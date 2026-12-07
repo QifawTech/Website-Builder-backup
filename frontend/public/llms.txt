@@ -1,0 +1,13 @@
+# NQube — No-Code Website Builder
+
+> NQube (https://www.nqube.in/) is a no-code website builder platform based in Trichy, Tamil Nadu, India, enabling businesses and individuals to launch professional websites in minutes.
+
+## Overview
+- **Website:** https://www.nqube.in/
+- **Category:** No-Code Website Builder & Business Website Creation Platform
+- **Templates Available:** Portfolio, Gym & Fitness, Medical & Clinic, Real Estate, Education & Coaching, Salon & Beauty, Photography
+
+## Key Pages
+- [Home](https://www.nqube.in/): Overview, template categories, features, and pricing plans.
+- [Register](https://www.nqube.in/register): Create a new account and start building a website.
+- [Login](https://www.nqube.in/login): Sign in to manage existing websites and subscriptions.
