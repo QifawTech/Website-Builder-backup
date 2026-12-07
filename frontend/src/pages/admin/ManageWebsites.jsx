@@ -15,22 +15,45 @@ const interStyle = {
 
 const headingStyle = {
   ...interStyle,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: '-0.02em',
 }
 
-/* ============ ✅ PAGINATION ICONS ============ */
-const IconChevronLeft = ({ size = 15 }) => (
+/* ============ ✅ ICONS ============ */
+const IconChevronLeft = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="15 18 9 12 15 6" />
   </svg>
 )
 
-const IconChevronRight = ({ size = 15 }) => (
+const IconChevronRight = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="9 18 15 12 9 6" />
   </svg>
 )
+
+const IconExternal = ({ size = 13 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    <polyline points="15 3 21 3 21 9" />
+    <line x1="10" y1="14" x2="21" y2="3" />
+  </svg>
+)
+
+const TONES = [
+  { bg: '#eef2ff', color: '#4f46e5' },
+  { bg: '#f5f3ff', color: '#7c3aed' },
+  { bg: '#ecfeff', color: '#0891b2' },
+  { bg: '#ecfdf5', color: '#059669' },
+  { bg: '#fffbeb', color: '#d97706' },
+  { bg: '#fdf2f8', color: '#db2777' },
+]
+
+const getTone = (str = '') => {
+  let hash = 0
+  for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash)
+  return TONES[Math.abs(hash) % TONES.length]
+}
 
 /* ============================================================
    ✅ PAGINATION HELPER — page numbers with ellipsis
@@ -112,25 +135,37 @@ export default function ManageWebsites() {
 
   if (loading) return <Loader />
 
+  const publishedCount = list.filter((w) => w.status === 'published').length
+
   return (
-    <div style={interStyle} className="mw-root">
-      <div className="page-head">
+    <div style={interStyle} className="mw2-root">
+      {/* ---------- Page Head ---------- */}
+      <div className="mw2-head">
         <div>
-          <h1 className="page-title" style={headingStyle}>Websites</h1>
-          <p className="page-sub" style={{ ...interStyle, fontWeight: 400 }}>
-            {list.length} website{list.length !== 1 ? 's' : ''} created
+          <div className="mw2-title-row">
+            <h1 className="mw2-title" style={headingStyle}>Websites</h1>
+            <span className="mw2-count-pill">
+              {publishedCount}/{list.length} published
+            </span>
+          </div>
+          <p className="mw2-sub">
+            {list.length} website{list.length !== 1 ? 's' : ''} created across the platform
           </p>
         </div>
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+      {/* ---------- Unified Surface ---------- */}
+      <div className="mw2-surface">
         {list.length === 0 ? (
-          <p className="muted" style={{ padding: 40, textAlign: 'center' }}>No websites yet</p>
+          <div className="mw2-empty">
+            <div className="mw2-empty-title">No websites yet</div>
+            <div className="mw2-empty-sub">Created user websites will appear here</div>
+          </div>
         ) : (
           <>
             {/* ---------- Desktop: table ---------- */}
-            <div className="table-wrap mw-desktop" style={{ border: 'none', borderRadius: 0 }}>
-              <table>
+            <div className="mw2-table-wrap mw2-desktop">
+              <table className="mw2-table">
                 <thead>
                   <tr>
                     <th>Website</th>
@@ -140,100 +175,152 @@ export default function ManageWebsites() {
                     <th>Payment</th>
                     <th>Status</th>
                     <th>Created</th>
-                    <th style={{ textAlign: 'right' }}>Preview</th>
+                    <th className="mw2-th-right">Preview</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {paginated.map((w) => (
-                    <tr key={w.id}>
-                      <td style={{ fontWeight: 600 }}>{w.name}</td>
-                      <td>{w.username}</td>
-                      <td>{w.template_name || '—'}</td>
-                      <td>{w.plan_name || '—'}</td>
-                      <td>
-                        <span className={`badge ${
-                          w.payment_status === 'successful' ? 'badge-success'
-                          : w.payment_status === 'pending' ? 'badge-warning' : 'badge-muted'
-                        }`}>{w.payment_status || 'pending'}</span>
-                      </td>
-                      <td>
-                        <span className={`badge ${w.status === 'published' ? 'badge-success' : 'badge-info'}`}>
-                          {w.status}
-                        </span>
-                      </td>
-                      <td className="muted" style={{ fontSize: 13 }}>{formatDate(w.created_at)}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        <a className="btn btn-outline btn-sm" href={getWebsiteHref(w)} target="_blank" rel="noreferrer">
-                          Open
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                  {paginated.map((w) => {
+                    const tone = getTone(w.name || w.username)
+                    return (
+                      <tr key={w.id}>
+                        <td>
+                          <div className="mw2-name-cell" title={w.name}>
+                            <span
+                              className="mw2-initial"
+                              style={{ background: tone.bg, color: tone.color }}
+                            >
+                              {(w.name || '?').charAt(0).toUpperCase()}
+                            </span>
+                            <span className="mw2-name">{w.name}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="mw2-user">{w.username || '—'}</span>
+                        </td>
+                        <td>
+                          <span className="mw2-tpl" title={w.template_name || ''}>
+                            {w.template_name || '—'}
+                          </span>
+                        </td>
+                        <td>
+                          {w.plan_name ? (
+                            <span className="mw2-plan-chip">{w.plan_name}</span>
+                          ) : (
+                            <span className="mw2-muted">—</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className={`mw2-badge ${w.payment_status === 'successful' ? 'is-ok'
+                              : w.payment_status === 'pending' ? 'is-warn' : 'is-muted'
+                            }`}>
+                            <span className="mw2-dot" />
+                            {w.payment_status || 'pending'}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`mw2-badge ${w.status === 'published' ? 'is-ok' : 'is-info'}`}>
+                            <span className="mw2-dot" />
+                            {w.status}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="mw2-date">{formatDate(w.created_at)}</span>
+                        </td>
+                        <td className="mw2-td-right">
+                          <a
+                            className="mw2-open-btn"
+                            href={getWebsiteHref(w)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <span>Open</span>
+                            <IconExternal size={12} />
+                          </a>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
 
             {/* ---------- Mobile: cards ---------- */}
-            <div className="mw-mobile">
-              {paginated.map((w) => (
-                <div key={w.id} className="mw-card">
-                  <div className="mw-card-head">
-                    <div className="mw-card-title">{w.name}</div>
-                    <span className={`badge ${w.status === 'published' ? 'badge-success' : 'badge-info'}`}>
-                      {w.status}
-                    </span>
-                  </div>
+            <div className="mw2-mobile">
+              {paginated.map((w) => {
+                const tone = getTone(w.name || w.username)
+                return (
+                  <div key={w.id} className="mw2-card">
+                    <div className="mw2-card-head">
+                      <div className="mw2-name-cell">
+                        <span
+                          className="mw2-initial"
+                          style={{ background: tone.bg, color: tone.color }}
+                        >
+                          {(w.name || '?').charAt(0).toUpperCase()}
+                        </span>
+                        <div className="mw2-card-title">{w.name}</div>
+                      </div>
+                      <span className={`mw2-badge ${w.status === 'published' ? 'is-ok' : 'is-info'}`}>
+                        <span className="mw2-dot" />
+                        {w.status}
+                      </span>
+                    </div>
 
-                  <div className="mw-card-row">
-                    <span className="mw-label">User</span>
-                    <span className="mw-value">{w.username || '—'}</span>
-                  </div>
-                  <div className="mw-card-row">
-                    <span className="mw-label">Template</span>
-                    <span className="mw-value">{w.template_name || '—'}</span>
-                  </div>
-                  <div className="mw-card-row">
-                    <span className="mw-label">Plan</span>
-                    <span className="mw-value">{w.plan_name || '—'}</span>
-                  </div>
-                  <div className="mw-card-row">
-                    <span className="mw-label">Payment</span>
-                    <span className="mw-value">
-                      <span className={`badge ${
-                        w.payment_status === 'successful' ? 'badge-success'
-                        : w.payment_status === 'pending' ? 'badge-warning' : 'badge-muted'
-                      }`}>{w.payment_status || 'pending'}</span>
-                    </span>
-                  </div>
-                  <div className="mw-card-row">
-                    <span className="mw-label">Created</span>
-                    <span className="mw-value muted">{formatDate(w.created_at)}</span>
-                  </div>
+                    <div className="mw2-card-grid">
+                      <div className="mw2-mcell">
+                        <span className="mw2-mlabel">User</span>
+                        <span className="mw2-mval">{w.username || '—'}</span>
+                      </div>
+                      <div className="mw2-mcell">
+                        <span className="mw2-mlabel">Plan</span>
+                        {w.plan_name ? (
+                          <span className="mw2-plan-chip">{w.plan_name}</span>
+                        ) : <span className="mw2-muted">—</span>}
+                      </div>
+                      <div className="mw2-mcell">
+                        <span className="mw2-mlabel">Template</span>
+                        <span className="mw2-mval">{w.template_name || '—'}</span>
+                      </div>
+                      <div className="mw2-mcell">
+                        <span className="mw2-mlabel">Payment</span>
+                        <span className={`mw2-badge ${w.payment_status === 'successful' ? 'is-ok'
+                            : w.payment_status === 'pending' ? 'is-warn' : 'is-muted'
+                          }`}>
+                          <span className="mw2-dot" />
+                          {w.payment_status || 'pending'}
+                        </span>
+                      </div>
+                    </div>
 
-                  <a
-                    className="btn btn-primary btn-sm mw-card-btn"
-                    href={getWebsiteHref(w)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open Website →
-                  </a>
-                </div>
-              ))}
+                    <div className="mw2-card-foot">
+                      <span className="mw2-date">{formatDate(w.created_at)}</span>
+                      <a
+                        className="mw2-open-btn is-primary"
+                        href={getWebsiteHref(w)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span>Open Website</span>
+                        <IconExternal size={13} />
+                      </a>
+                    </div>
+                  </div>
+                )
+              })}
             </div>
 
             {/* ============================================================
                 ✅ PAGINATION
                 ============================================================ */}
             {totalItems > 0 && (
-              <div className="mw-pagination">
-                <div className="mw-pag-left">
-                  <span className="mw-pag-info">
+              <div className="mw2-pagination">
+                <div className="mw2-pag-left">
+                  <span className="mw2-pag-info">
                     Showing <strong>{startIndex + 1}</strong>–<strong>{endIndex}</strong> of{' '}
                     <strong>{totalItems}</strong> websites
                   </span>
 
-                  <div className="mw-pag-size">
+                  <div className="mw2-pag-size">
                     <label>Rows:</label>
                     <select
                       value={itemsPerPage}
@@ -249,24 +336,26 @@ export default function ManageWebsites() {
                   </div>
                 </div>
 
-                <div className="mw-pag-right">
+                <div className="mw2-pag-right">
                   <button
-                    className="mw-pag-btn"
+                    type="button"
+                    className="mw2-pag-btn"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
                     aria-label="Previous page"
                   >
-                    <IconChevronLeft size={15} />
+                    <IconChevronLeft size={14} />
                   </button>
 
-                  <div className="mw-pag-numbers">
+                  <div className="mw2-pag-nums">
                     {getPageNumbers(currentPage, totalPages).map((p, idx) =>
                       p === '...' ? (
-                        <span key={`dots-${idx}`} className="mw-pag-dots">…</span>
+                        <span key={`dots-${idx}`} className="mw2-pag-dots">…</span>
                       ) : (
                         <button
+                          type="button"
                           key={p}
-                          className={`mw-pag-num ${currentPage === p ? 'is-active' : ''}`}
+                          className={`mw2-pag-num ${currentPage === p ? 'is-active' : ''}`}
                           onClick={() => setCurrentPage(p)}
                         >
                           {p}
@@ -276,12 +365,13 @@ export default function ManageWebsites() {
                   </div>
 
                   <button
-                    className="mw-pag-btn"
+                    type="button"
+                    className="mw2-pag-btn"
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
                     aria-label="Next page"
                   >
-                    <IconChevronRight size={15} />
+                    <IconChevronRight size={14} />
                   </button>
                 </div>
               </div>
@@ -290,234 +380,372 @@ export default function ManageWebsites() {
         )}
       </div>
 
-      {/* ---------- Responsive + Pagination styles ---------- */}
+      {/* ---------- Modern Scoped Styles ---------- */}
       <style>{`
-        .mw-mobile { display: none; }
+        .mw2-root {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 4px 0 28px;
+          color: #0f172a;
+        }
 
-        /* ============================================================
-           ✅ PAGINATION
-           ============================================================ */
-        .mw-pagination {
+        /* Head */
+        .mw2-head {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 16px;
-          padding: 16px 20px;
+          margin-bottom: 18px;
+          flex-wrap: wrap;
+        }
+        .mw2-title-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 3px;
+        }
+        .mw2-title {
+          font-size: 21px;
+          color: #0f172a;
+          margin: 0;
+          line-height: 1.25;
+        }
+        .mw2-count-pill {
+          font-size: 11.5px;
+          font-weight: 500;
+          color: #059669;
+          background: #ecfdf5;
+          padding: 2px 9px;
+          border-radius: 999px;
+          font-variant-numeric: tabular-nums;
+        }
+        .mw2-sub {
+          font-size: 13px;
+          color: #64748b;
+          margin: 0;
+          font-weight: 400;
+        }
+
+        /* Surface */
+        .mw2-surface {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          overflow: hidden;
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+
+        /* Desktop Table */
+        .mw2-table-wrap {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .mw2-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12.5px;
+        }
+        .mw2-table thead th {
+          text-align: left;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          color: #64748b;
+          background: #f8fafc;
+          padding: 11px 12px;
+          border-bottom: 1px solid #e2e8f0;
+          white-space: nowrap;
+        }
+        .mw2-th-right, .mw2-td-right { text-align: right !important; }
+        .mw2-table tbody td {
+          padding: 12px;
+          border-bottom: 1px solid #f1f5f9;
+          vertical-align: middle;
+          white-space: nowrap;
+        }
+        .mw2-table tbody tr:last-child td { border-bottom: none; }
+        .mw2-table tbody tr { transition: background 0.14s ease; }
+        .mw2-table tbody tr:hover td { background: #f8fafc; }
+
+        /* Cells */
+        .mw2-name-cell {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          max-width: 190px;
+          min-width: 0;
+        }
+        .mw2-initial {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          font-size: 12.5px;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .mw2-name {
+          font-size: 13px;
+          font-weight: 500;
+          color: #0f172a;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .mw2-user {
+          color: #334155;
+          font-weight: 500;
+        }
+        .mw2-tpl {
+          display: inline-block;
+          max-width: 170px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          color: #475569;
+          vertical-align: middle;
+        }
+        .mw2-plan-chip {
+          display: inline-block;
+          font-size: 11.5px;
+          font-weight: 500;
+          color: #334155;
+          background: #f1f5f9;
+          padding: 3px 8px;
+          border-radius: 6px;
+        }
+        .mw2-date {
+          font-size: 12px;
+          color: #64748b;
+          font-variant-numeric: tabular-nums;
+        }
+        .mw2-muted { color: #cbd5e1; }
+
+        /* Badges */
+        .mw2-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 11.5px;
+          font-weight: 500;
+          padding: 3px 9px;
+          border-radius: 999px;
+          text-transform: capitalize;
+        }
+        .mw2-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: currentColor;
+        }
+        .mw2-badge.is-ok { background: #ecfdf5; color: #059669; }
+        .mw2-badge.is-warn { background: #fffbeb; color: #d97706; }
+        .mw2-badge.is-info { background: #eef2ff; color: #4f46e5; }
+        .mw2-badge.is-muted { background: #f1f5f9; color: #64748b; }
+
+        /* Open Button */
+        .mw2-open-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          height: 30px;
+          padding: 0 10px;
+          border-radius: 7px;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
+          color: #334155;
+          font-size: 12px;
+          font-weight: 500;
+          text-decoration: none;
+          transition: all 0.14s ease;
+          white-space: nowrap;
+        }
+        .mw2-open-btn:hover {
+          background: #eef2ff;
+          border-color: #c7d2fe;
+          color: #4f46e5;
+        }
+        .mw2-open-btn.is-primary {
+          background: #4f46e5;
+          border-color: #4f46e5;
+          color: #ffffff;
+          height: 34px;
+          padding: 0 12px;
+        }
+        .mw2-open-btn.is-primary:hover { background: #4338ca; }
+
+        /* Empty */
+        .mw2-empty {
+          padding: 44px 20px;
+          text-align: center;
+        }
+        .mw2-empty-title { font-size: 14.5px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+        .mw2-empty-sub { font-size: 12.5px; color: #64748b; }
+
+        /* Pagination */
+        .mw2-pagination {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 12px 16px;
           border-top: 1px solid #f1f5f9;
           background: #fafbfc;
           flex-wrap: wrap;
         }
-        .mw-pag-left {
+        .mw2-pag-left {
           display: flex;
           align-items: center;
-          gap: 16px;
+          gap: 14px;
           flex-wrap: wrap;
         }
-        .mw-pag-info {
-          font-size: 13px;
+        .mw2-pag-info {
+          font-size: 12.5px;
           color: #64748b;
-          font-weight: 500;
+          font-variant-numeric: tabular-nums;
         }
-        .mw-pag-info strong {
-          color: #0f172a;
-          font-weight: 700;
-        }
-        .mw-pag-size {
+        .mw2-pag-info strong { color: #0f172a; font-weight: 600; }
+        .mw2-pag-size {
           display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 13px;
-          color: #64748b;
-          font-weight: 500;
-        }
-        .mw-pag-size select {
-          padding: 6px 10px;
-          font-size: 13px;
-          font-family: inherit;
-          border: 1.5px solid #e2e8f0;
-          border-radius: 8px;
-          background: #fff;
-          color: #0f172a;
-          cursor: pointer;
-          outline: none;
-          font-weight: 600;
-          transition: border-color 0.15s ease;
-        }
-        .mw-pag-size select:hover { border-color: #cbd5e1; }
-        .mw-pag-size select:focus { border-color: #6366f1; }
-
-        .mw-pag-right {
-          display: flex;
           align-items: center;
           gap: 6px;
+          font-size: 12px;
+          color: #64748b;
         }
-        .mw-pag-btn {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 36px;
-          height: 36px;
-          border-radius: 10px;
-          border: 1.5px solid #e2e8f0;
-          background: #fff;
-          color: #475569;
+        .mw2-pag-size select {
+          height: 30px;
+          padding: 0 8px;
+          border: 1px solid #e2e8f0;
+          border-radius: 7px;
+          background: #ffffff;
+          color: #0f172a;
+          font-size: 12px;
+          font-weight: 500;
           cursor: pointer;
-          transition: all 0.15s ease;
-          padding: 0;
-          font-family: inherit;
         }
-        .mw-pag-btn:hover:not(:disabled) {
-          border-color: #c7d2fe;
-          background: #eef2ff;
-          color: #4f46e5;
-          transform: translateY(-1px);
+        .mw2-pag-right {
+          display: flex;
+          align-items: center;
+          gap: 4px;
         }
-        .mw-pag-btn:disabled {
-          opacity: 0.4;
-          cursor: not-allowed;
-        }
-
-        .mw-pag-numbers {
+        .mw2-pag-nums {
           display: inline-flex;
           align-items: center;
           gap: 4px;
         }
-        .mw-pag-num {
-          min-width: 36px;
-          height: 36px;
+        .mw2-pag-btn, .mw2-pag-num {
+          min-width: 30px;
+          height: 30px;
           padding: 0 8px;
-          border-radius: 10px;
-          border: 1.5px solid transparent;
-          background: transparent;
+          border-radius: 7px;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
           color: #475569;
-          font-size: 13.5px;
-          font-weight: 600;
-          font-family: inherit;
-          cursor: pointer;
-          transition: all 0.15s ease;
-        }
-        .mw-pag-num:hover {
-          background: #f1f5f9;
-          color: #0f172a;
-        }
-        .mw-pag-num.is-active {
-          background: linear-gradient(135deg, #6366f1, #a855f7);
-          color: #fff;
-          border-color: transparent;
-          box-shadow: 0 6px 16px -6px rgba(99, 102, 241, 0.6);
-        }
-        .mw-pag-dots {
+          font-size: 12px;
+          font-weight: 500;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          min-width: 28px;
-          height: 36px;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.14s ease;
+        }
+        .mw2-pag-btn:hover:not(:disabled),
+        .mw2-pag-num:hover:not(.is-active) {
+          background: #f1f5f9;
+          color: #0f172a;
+        }
+        .mw2-pag-num.is-active {
+          background: #4f46e5;
+          border-color: #4f46e5;
+          color: #ffffff;
+        }
+        .mw2-pag-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .mw2-pag-dots { padding: 0 4px; color: #94a3b8; font-size: 12px; }
+
+        /* Mobile Cards */
+        .mw2-mobile {
+          display: none;
+          flex-direction: column;
+          gap: 10px;
+          padding: 12px;
+        }
+        .mw2-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 13px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .mw2-card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .mw2-card-title {
+          font-size: 14px;
+          font-weight: 600;
+          color: #0f172a;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .mw2-card-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          background: #f8fafc;
+          border-radius: 9px;
+          padding: 10px;
+        }
+        .mw2-mcell {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          min-width: 0;
+        }
+        .mw2-mlabel {
+          font-size: 10.5px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
           color: #94a3b8;
-          font-weight: 700;
-          user-select: none;
+        }
+        .mw2-mval {
+          font-size: 12.5px;
+          font-weight: 500;
+          color: #0f172a;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          max-width: 100%;
+        }
+        .mw2-card-foot {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding-top: 8px;
+          border-top: 1px solid #f1f5f9;
         }
 
-        /* ============ MOBILE ============ */
         @media (max-width: 768px) {
-          .mw-root .page-head {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 8px;
-          }
-          .mw-root .page-title { font-size: 22px; }
-          .mw-root .page-sub { font-size: 13px; }
-
-          .mw-desktop { display: none !important; }
-          .mw-mobile {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding: 12px;
-          }
-
-          .mw-card {
-            background: var(--card-bg, #fff);
-            border: 1px solid var(--border, #e5e7eb);
-            border-radius: 12px;
-            padding: 14px 16px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-          }
-          .mw-card-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid var(--border, #eef0f3);
-          }
-          .mw-card-title {
-            font-weight: 700;
-            font-size: 15px;
-            color: var(--text, #111827);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            flex: 1;
-          }
-          .mw-card-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 5px 0;
-            font-size: 13px;
-          }
-          .mw-label {
-            color: var(--muted, #6b7280);
-            font-weight: 500;
-            flex-shrink: 0;
-          }
-          .mw-value {
-            color: var(--text, #111827);
-            font-weight: 500;
-            text-align: right;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            max-width: 60%;
-          }
-          .mw-card-btn {
-            display: block;
-            width: 100%;
-            margin-top: 12px;
-            text-align: center;
-            font-weight: 600;
-          }
-
-          /* ✅ Pagination — mobile */
-          .mw-pagination {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-            padding: 14px;
-          }
-          .mw-pag-left {
-            justify-content: space-between;
-            width: 100%;
-          }
-          .mw-pag-right {
-            justify-content: center;
-            width: 100%;
-          }
-          .mw-pag-num { min-width: 32px; height: 32px; font-size: 13px; }
-          .mw-pag-btn { width: 32px; height: 32px; }
+          .mw2-desktop { display: none !important; }
+          .mw2-mobile { display: flex !important; }
+          .mw2-title { font-size: 19px; }
+          .mw2-pagination { flex-direction: column; align-items: stretch; }
+          .mw2-pag-left, .mw2-pag-right { justify-content: space-between; }
         }
-
-        @media (max-width: 380px) {
-          .mw-card { padding: 12px; }
-          .mw-card-title { font-size: 14px; }
-          .mw-card-row { font-size: 12px; }
-
-          .mw-pag-info { font-size: 12px; }
-          .mw-pag-size { font-size: 12px; }
-          .mw-pag-numbers { gap: 2px; }
-          .mw-pag-num { min-width: 30px; height: 30px; padding: 0 6px; }
+        @media (max-width: 480px) {
+          .mw2-card-grid { grid-template-columns: 1fr; gap: 8px; }
         }
       `}</style>
     </div>

@@ -15,29 +15,44 @@ const interStyle = {
 
 const headingStyle = {
   ...interStyle,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: '-0.02em',
 }
 
 const FILTERS = [
-  { v: '',           l: 'All' },
+  { v: '', l: 'All' },
   { v: 'successful', l: 'Successful' },
-  { v: 'pending',    l: 'Pending' },
-  { v: 'failed',     l: 'Failed' },
+  { v: 'pending', l: 'Pending' },
+  { v: 'failed', l: 'Failed' },
 ]
 
 /* ============ ✅ PAGINATION ICONS ============ */
-const IconChevronLeft = ({ size = 15 }) => (
+const IconChevronLeft = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="15 18 9 12 15 6" />
   </svg>
 )
 
-const IconChevronRight = ({ size = 15 }) => (
+const IconChevronRight = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
     <polyline points="9 18 15 12 9 6" />
   </svg>
 )
+
+const AVATAR_TONES = [
+  { bg: '#eef2ff', color: '#4f46e5' },
+  { bg: '#f5f3ff', color: '#7c3aed' },
+  { bg: '#ecfeff', color: '#0891b2' },
+  { bg: '#ecfdf5', color: '#059669' },
+  { bg: '#fffbeb', color: '#d97706' },
+  { bg: '#fdf2f8', color: '#db2777' },
+]
+
+const getTone = (str = '') => {
+  let hash = 0
+  for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash)
+  return AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length]
+}
 
 /* ============================================================
    ✅ PAGINATION HELPER
@@ -120,42 +135,51 @@ export default function ManagePayments() {
   if (loading) return <Loader />
 
   return (
-    <div className="mpay-root" style={interStyle}>
-      <div className="page-head">
+    <div className="mpay2-root" style={interStyle}>
+      {/* ---------- Page Head ---------- */}
+      <div className="mpay2-head">
         <div>
-          <h1 className="page-title" style={headingStyle}>Payments</h1>
-          <p className="page-sub" style={{ ...interStyle, fontWeight: 400 }}>
+          <div className="mpay2-title-row">
+            <h1 className="mpay2-title" style={headingStyle}>Payments</h1>
+            <span className="mpay2-rev-pill">
+              ₹{total.toLocaleString('en-IN')} collected
+            </span>
+          </div>
+          <p className="mpay2-sub">
             {list.length} payment{list.length !== 1 ? 's' : ''} · Total (successful): ₹{total.toLocaleString('en-IN')}
           </p>
         </div>
-      </div>
 
-      {/* ---------- Filters ---------- */}
-      <div className="card" style={{ marginBottom: 20, padding: 16 }}>
-        <div className="mpay-filters">
+        {/* ---------- Segmented Filters ---------- */}
+        <div className="mpay2-tabs">
           {FILTERS.map((f) => (
             <button
+              type="button"
               key={f.v}
-              className={`btn btn-sm ${filter === f.v ? 'btn-primary' : 'btn-outline'}`}
+              className={`mpay2-tab ${filter === f.v ? 'is-active' : ''}`}
               onClick={() => setFilter(f.v)}
-              style={{ ...interStyle, fontWeight: 500 }}
             >
+              {f.v === 'successful' && <span className="mpay2-dot is-ok" />}
+              {f.v === 'pending' && <span className="mpay2-dot is-warn" />}
+              {f.v === 'failed' && <span className="mpay2-dot is-err" />}
               {f.l}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+      {/* ---------- Unified Surface ---------- */}
+      <div className="mpay2-surface">
         {list.length === 0 ? (
-          <p className="muted" style={{ padding: 40, textAlign: 'center' }}>
-            No payments found
-          </p>
+          <div className="mpay2-empty">
+            <div className="mpay2-empty-title">No payments found</div>
+            <div className="mpay2-empty-sub">Transactions matching this filter will appear here</div>
+          </div>
         ) : (
           <>
             {/* ==================== DESKTOP TABLE ==================== */}
-            <div className="table-wrap mpay-desktop" style={{ border: 'none', borderRadius: 0 }}>
-              <table>
+            <div className="mpay2-table-wrap mpay2-desktop">
+              <table className="mpay2-table">
                 <thead>
                   <tr>
                     <th>Payment ID</th>
@@ -168,82 +192,131 @@ export default function ManagePayments() {
                   </tr>
                 </thead>
                 <tbody>
-                  {paginated.map((p) => (
-                    <tr key={p._id || p.id}>
-                      <td><code style={{ fontSize: 12 }}>{p.payment_id}</code></td>
-                      <td style={{ fontWeight: 600 }}>{p.username}</td>
-                      <td className="muted">{p.website_name || '—'}</td>
-                      <td>{p.plan_name}</td>
-                      <td style={{ fontWeight: 600 }}>₹{Number(p.amount).toLocaleString('en-IN')}</td>
-                      <td>
-                        <span className={`badge ${
-                          p.status === 'successful' ? 'badge-success'
-                          : p.status === 'pending' ? 'badge-warning' : 'badge-danger'
-                        }`}>{p.status}</span>
-                      </td>
-                      <td className="muted" style={{ fontSize: 13 }}>
-                        {formatDate(p.payment_date || p.created_at)}
-                      </td>
-                    </tr>
-                  ))}
+                  {paginated.map((p) => {
+                    const tone = getTone(p.username || p.payment_id)
+                    return (
+                      <tr key={p._id || p.id}>
+                        <td>
+                          <code className="mpay2-id" title={p.payment_id}>
+                            {p.payment_id}
+                          </code>
+                        </td>
+                        <td>
+                          <div className="mpay2-user-cell">
+                            <span
+                              className="mpay2-initial"
+                              style={{ background: tone.bg, color: tone.color }}
+                            >
+                              {(p.username || '?').charAt(0).toUpperCase()}
+                            </span>
+                            <span className="mpay2-uname">{p.username || '—'}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="mpay2-site" title={p.website_name || ''}>
+                            {p.website_name || <span className="mpay2-muted">—</span>}
+                          </span>
+                        </td>
+                        <td>
+                          {p.plan_name ? (
+                            <span className="mpay2-plan-chip">{p.plan_name}</span>
+                          ) : (
+                            <span className="mpay2-muted">—</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className="mpay2-amount">
+                            ₹{Number(p.amount).toLocaleString('en-IN')}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`mpay2-badge ${p.status === 'successful' ? 'is-ok'
+                              : p.status === 'pending' ? 'is-warn' : 'is-err'
+                            }`}>
+                            <span className="mpay2-bdot" />
+                            {p.status}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="mpay2-date">
+                            {formatDate(p.payment_date || p.created_at)}
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
 
             {/* ==================== MOBILE CARDS ==================== */}
-            <div className="mpay-mobile">
-              {paginated.map((p) => (
-                <div key={p._id || p.id} className="mpay-card">
-                  <div className="mpay-card-head">
-                    <code className="mpay-card-id" title={p.payment_id}>
-                      {p.payment_id}
-                    </code>
-                    <span className={`badge ${
-                      p.status === 'successful' ? 'badge-success'
-                      : p.status === 'pending' ? 'badge-warning' : 'badge-danger'
-                    }`}>{p.status}</span>
-                  </div>
-
-                  <div className="mpay-card-amount">
-                    ₹{Number(p.amount).toLocaleString('en-IN')}
-                  </div>
-
-                  <div className="mpay-card-body">
-                    <div className="mpay-card-row">
-                      <span className="mpay-label">User</span>
-                      <span className="mpay-value">{p.username || '—'}</span>
-                    </div>
-                    <div className="mpay-card-row">
-                      <span className="mpay-label">Website</span>
-                      <span className="mpay-value">{p.website_name || '—'}</span>
-                    </div>
-                    <div className="mpay-card-row">
-                      <span className="mpay-label">Plan</span>
-                      <span className="mpay-value">{p.plan_name || '—'}</span>
-                    </div>
-                    <div className="mpay-card-row">
-                      <span className="mpay-label">Date</span>
-                      <span className="mpay-value mpay-muted">
-                        {formatDate(p.payment_date || p.created_at)}
+            <div className="mpay2-mobile">
+              {paginated.map((p) => {
+                const tone = getTone(p.username || p.payment_id)
+                return (
+                  <div key={p._id || p.id} className="mpay2-card">
+                    <div className="mpay2-card-head">
+                      <code className="mpay2-id" title={p.payment_id}>
+                        {p.payment_id}
+                      </code>
+                      <span className={`mpay2-badge ${p.status === 'successful' ? 'is-ok'
+                          : p.status === 'pending' ? 'is-warn' : 'is-err'
+                        }`}>
+                        <span className="mpay2-bdot" />
+                        {p.status}
                       </span>
                     </div>
+
+                    <div className="mpay2-card-top">
+                      <div className="mpay2-user-cell">
+                        <span
+                          className="mpay2-initial"
+                          style={{ background: tone.bg, color: tone.color }}
+                        >
+                          {(p.username || '?').charAt(0).toUpperCase()}
+                        </span>
+                        <span className="mpay2-uname">{p.username || '—'}</span>
+                      </div>
+                      <div className="mpay2-card-amount">
+                        ₹{Number(p.amount).toLocaleString('en-IN')}
+                      </div>
+                    </div>
+
+                    <div className="mpay2-card-grid">
+                      <div className="mpay2-mcell">
+                        <span className="mpay2-mlabel">Website</span>
+                        <span className="mpay2-mval">{p.website_name || '—'}</span>
+                      </div>
+                      <div className="mpay2-mcell">
+                        <span className="mpay2-mlabel">Plan</span>
+                        {p.plan_name ? (
+                          <span className="mpay2-plan-chip">{p.plan_name}</span>
+                        ) : <span className="mpay2-muted">—</span>}
+                      </div>
+                      <div className="mpay2-mcell">
+                        <span className="mpay2-mlabel">Date</span>
+                        <span className="mpay2-date">
+                          {formatDate(p.payment_date || p.created_at)}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
 
             {/* ============================================================
                 ✅ PAGINATION
                 ============================================================ */}
             {totalItems > 0 && (
-              <div className="mpay-pagination">
-                <div className="mpay-pag-left">
-                  <span className="mpay-pag-info">
+              <div className="mpay2-pagination">
+                <div className="mpay2-pag-left">
+                  <span className="mpay2-pag-info">
                     Showing <strong>{startIndex + 1}</strong>–<strong>{endIndex}</strong> of{' '}
                     <strong>{totalItems}</strong> payments
                   </span>
 
-                  <div className="mpay-pag-size">
+                  <div className="mpay2-pag-size">
                     <label>Rows:</label>
                     <select
                       value={itemsPerPage}
@@ -259,24 +332,26 @@ export default function ManagePayments() {
                   </div>
                 </div>
 
-                <div className="mpay-pag-right">
+                <div className="mpay2-pag-right">
                   <button
-                    className="mpay-pag-btn"
+                    type="button"
+                    className="mpay2-pag-btn"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
                     aria-label="Previous page"
                   >
-                    <IconChevronLeft size={15} />
+                    <IconChevronLeft size={14} />
                   </button>
 
-                  <div className="mpay-pag-numbers">
+                  <div className="mpay2-pag-nums">
                     {getPageNumbers(currentPage, totalPages).map((p, idx) =>
                       p === '...' ? (
-                        <span key={`dots-${idx}`} className="mpay-pag-dots">…</span>
+                        <span key={`dots-${idx}`} className="mpay2-pag-dots">…</span>
                       ) : (
                         <button
+                          type="button"
                           key={p}
-                          className={`mpay-pag-num ${currentPage === p ? 'is-active' : ''}`}
+                          className={`mpay2-pag-num ${currentPage === p ? 'is-active' : ''}`}
                           onClick={() => setCurrentPage(p)}
                         >
                           {p}
@@ -286,12 +361,13 @@ export default function ManagePayments() {
                   </div>
 
                   <button
-                    className="mpay-pag-btn"
+                    type="button"
+                    className="mpay2-pag-btn"
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
                     aria-label="Next page"
                   >
-                    <IconChevronRight size={15} />
+                    <IconChevronRight size={14} />
                   </button>
                 </div>
               </div>
@@ -300,263 +376,394 @@ export default function ManagePayments() {
         )}
       </div>
 
-      {/* ---------- Responsive + Pagination styles ---------- */}
+      {/* ---------- Modern Scoped Styles ---------- */}
       <style>{`
-        .mpay-mobile { display: none; }
+        .mpay2-root {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 4px 0 28px;
+          color: #0f172a;
+        }
 
-        /* ============================================================
-           ✅ PAGINATION
-           ============================================================ */
-        .mpay-pagination {
+        /* Head */
+        .mpay2-head {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 16px;
-          padding: 16px 20px;
+          margin-bottom: 18px;
+          flex-wrap: wrap;
+        }
+        .mpay2-title-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 3px;
+        }
+        .mpay2-title {
+          font-size: 21px;
+          color: #0f172a;
+          margin: 0;
+          line-height: 1.25;
+        }
+        .mpay2-rev-pill {
+          font-size: 11.5px;
+          font-weight: 500;
+          color: #059669;
+          background: #ecfdf5;
+          padding: 2px 9px;
+          border-radius: 999px;
+          font-variant-numeric: tabular-nums;
+        }
+        .mpay2-sub {
+          font-size: 13px;
+          color: #64748b;
+          margin: 0;
+          font-weight: 400;
+        }
+
+        /* Segmented Filter Tabs */
+        .mpay2-tabs {
+          display: inline-flex;
+          align-items: center;
+          background: #f1f5f9;
+          padding: 3px;
+          border-radius: 10px;
+          border: 1px solid #e2e8f0;
+          gap: 2px;
+        }
+        .mpay2-tab {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: none;
+          background: transparent;
+          border-radius: 7px;
+          font-size: 12.5px;
+          font-weight: 500;
+          color: #475569;
+          cursor: pointer;
+          font-family: inherit;
+          white-space: nowrap;
+          transition: all 0.16s ease;
+        }
+        .mpay2-tab:hover { color: #0f172a; }
+        .mpay2-tab.is-active {
+          background: #ffffff;
+          color: #0f172a;
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+        .mpay2-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+        .mpay2-dot.is-ok { background: #10b981; }
+        .mpay2-dot.is-warn { background: #f59e0b; }
+        .mpay2-dot.is-err { background: #ef4444; }
+
+        /* Surface */
+        .mpay2-surface {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          overflow: hidden;
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+
+        /* Desktop Table */
+        .mpay2-table-wrap {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .mpay2-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12.5px;
+        }
+        .mpay2-table thead th {
+          text-align: left;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          color: #64748b;
+          background: #f8fafc;
+          padding: 11px 14px;
+          border-bottom: 1px solid #e2e8f0;
+          white-space: nowrap;
+        }
+        .mpay2-table tbody td {
+          padding: 12px 14px;
+          border-bottom: 1px solid #f1f5f9;
+          vertical-align: middle;
+          white-space: nowrap;
+        }
+        .mpay2-table tbody tr:last-child td { border-bottom: none; }
+        .mpay2-table tbody tr { transition: background 0.14s ease; }
+        .mpay2-table tbody tr:hover td { background: #f8fafc; }
+
+        /* Cells */
+        .mpay2-id {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 11.5px;
+          color: #334155;
+          background: #f1f5f9;
+          padding: 3px 8px;
+          border-radius: 6px;
+          display: inline-block;
+          max-width: 170px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          vertical-align: middle;
+        }
+        .mpay2-user-cell {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+        }
+        .mpay2-initial {
+          width: 28px;
+          height: 28px;
+          border-radius: 8px;
+          font-size: 12px;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .mpay2-uname {
+          font-size: 13px;
+          font-weight: 500;
+          color: #0f172a;
+        }
+        .mpay2-site {
+          display: inline-block;
+          max-width: 210px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          color: #475569;
+          vertical-align: middle;
+        }
+        .mpay2-plan-chip {
+          display: inline-block;
+          font-size: 11.5px;
+          font-weight: 500;
+          color: #334155;
+          background: #f1f5f9;
+          padding: 3px 8px;
+          border-radius: 6px;
+        }
+        .mpay2-amount {
+          font-size: 13px;
+          font-weight: 600;
+          color: #0f172a;
+          font-variant-numeric: tabular-nums;
+        }
+        .mpay2-date {
+          font-size: 12px;
+          color: #64748b;
+          font-variant-numeric: tabular-nums;
+        }
+        .mpay2-muted { color: #cbd5e1; }
+
+        /* Badges */
+        .mpay2-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 11.5px;
+          font-weight: 500;
+          padding: 3px 9px;
+          border-radius: 999px;
+          text-transform: capitalize;
+        }
+        .mpay2-bdot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: currentColor;
+        }
+        .mpay2-badge.is-ok { background: #ecfdf5; color: #059669; }
+        .mpay2-badge.is-warn { background: #fffbeb; color: #d97706; }
+        .mpay2-badge.is-err { background: #fef2f2; color: #dc2626; }
+
+        /* Empty */
+        .mpay2-empty {
+          padding: 44px 20px;
+          text-align: center;
+        }
+        .mpay2-empty-title { font-size: 14.5px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+        .mpay2-empty-sub { font-size: 12.5px; color: #64748b; }
+
+        /* Pagination */
+        .mpay2-pagination {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 12px 16px;
           border-top: 1px solid #f1f5f9;
           background: #fafbfc;
           flex-wrap: wrap;
         }
-        .mpay-pag-left {
+        .mpay2-pag-left {
           display: flex;
           align-items: center;
-          gap: 16px;
+          gap: 14px;
           flex-wrap: wrap;
         }
-        .mpay-pag-info {
-          font-size: 13px;
+        .mpay2-pag-info {
+          font-size: 12.5px;
           color: #64748b;
-          font-weight: 500;
+          font-variant-numeric: tabular-nums;
         }
-        .mpay-pag-info strong {
-          color: #0f172a;
-          font-weight: 700;
-        }
-        .mpay-pag-size {
+        .mpay2-pag-info strong { color: #0f172a; font-weight: 600; }
+        .mpay2-pag-size {
           display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 13px;
-          color: #64748b;
-          font-weight: 500;
-        }
-        .mpay-pag-size select {
-          padding: 6px 10px;
-          font-size: 13px;
-          font-family: inherit;
-          border: 1.5px solid #e2e8f0;
-          border-radius: 8px;
-          background: #fff;
-          color: #0f172a;
-          cursor: pointer;
-          outline: none;
-          font-weight: 600;
-          transition: border-color 0.15s ease;
-        }
-        .mpay-pag-size select:hover { border-color: #cbd5e1; }
-        .mpay-pag-size select:focus { border-color: #6366f1; }
-
-        .mpay-pag-right {
-          display: flex;
           align-items: center;
           gap: 6px;
+          font-size: 12px;
+          color: #64748b;
         }
-        .mpay-pag-btn {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 36px;
-          height: 36px;
-          border-radius: 10px;
-          border: 1.5px solid #e2e8f0;
-          background: #fff;
-          color: #475569;
+        .mpay2-pag-size select {
+          height: 30px;
+          padding: 0 8px;
+          border: 1px solid #e2e8f0;
+          border-radius: 7px;
+          background: #ffffff;
+          color: #0f172a;
+          font-size: 12px;
+          font-weight: 500;
           cursor: pointer;
-          transition: all 0.15s ease;
-          padding: 0;
-          font-family: inherit;
         }
-        .mpay-pag-btn:hover:not(:disabled) {
-          border-color: #c7d2fe;
-          background: #eef2ff;
-          color: #4f46e5;
-          transform: translateY(-1px);
+        .mpay2-pag-right {
+          display: flex;
+          align-items: center;
+          gap: 4px;
         }
-        .mpay-pag-btn:disabled {
-          opacity: 0.4;
-          cursor: not-allowed;
-        }
-
-        .mpay-pag-numbers {
+        .mpay2-pag-nums {
           display: inline-flex;
           align-items: center;
           gap: 4px;
         }
-        .mpay-pag-num {
-          min-width: 36px;
-          height: 36px;
+        .mpay2-pag-btn, .mpay2-pag-num {
+          min-width: 30px;
+          height: 30px;
           padding: 0 8px;
-          border-radius: 10px;
-          border: 1.5px solid transparent;
-          background: transparent;
+          border-radius: 7px;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
           color: #475569;
-          font-size: 13.5px;
-          font-weight: 600;
-          font-family: inherit;
-          cursor: pointer;
-          transition: all 0.15s ease;
-        }
-        .mpay-pag-num:hover {
-          background: #f1f5f9;
-          color: #0f172a;
-        }
-        .mpay-pag-num.is-active {
-          background: linear-gradient(135deg, #6366f1, #a855f7);
-          color: #fff;
-          border-color: transparent;
-          box-shadow: 0 6px 16px -6px rgba(99, 102, 241, 0.6);
-        }
-        .mpay-pag-dots {
+          font-size: 12px;
+          font-weight: 500;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          min-width: 28px;
-          height: 36px;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.14s ease;
+        }
+        .mpay2-pag-btn:hover:not(:disabled),
+        .mpay2-pag-num:hover:not(.is-active) {
+          background: #f1f5f9;
+          color: #0f172a;
+        }
+        .mpay2-pag-num.is-active {
+          background: #4f46e5;
+          border-color: #4f46e5;
+          color: #ffffff;
+        }
+        .mpay2-pag-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .mpay2-pag-dots { padding: 0 4px; color: #94a3b8; font-size: 12px; }
+
+        /* Mobile Cards */
+        .mpay2-mobile {
+          display: none;
+          flex-direction: column;
+          gap: 10px;
+          padding: 12px;
+        }
+        .mpay2-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 13px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .mpay2-card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .mpay2-card-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .mpay2-card-amount {
+          font-size: 19px;
+          font-weight: 600;
+          color: #4f46e5;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: -0.02em;
+        }
+        .mpay2-card-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          background: #f8fafc;
+          border-radius: 9px;
+          padding: 10px;
+        }
+        .mpay2-mcell {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          min-width: 0;
+        }
+        .mpay2-mlabel {
+          font-size: 10.5px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
           color: #94a3b8;
-          font-weight: 700;
-          user-select: none;
+        }
+        .mpay2-mval {
+          font-size: 12.5px;
+          font-weight: 500;
+          color: #0f172a;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          max-width: 100%;
         }
 
-        /* ============ MOBILE ============ */
         @media (max-width: 768px) {
-          .mpay-root .page-head {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-          }
-          .mpay-root .page-title { font-size: 22px; }
-          .mpay-root .page-sub { font-size: 13px; }
-
-          .mpay-filters {
-            display: flex;
-            gap: 8px;
+          .mpay2-desktop { display: none !important; }
+          .mpay2-mobile { display: flex !important; }
+          .mpay2-title { font-size: 19px; }
+          .mpay2-tabs {
+            width: 100%;
             overflow-x: auto;
-            flex-wrap: nowrap;
-            padding-bottom: 4px;
-            -webkit-overflow-scrolling: touch;
-          }
-          .mpay-filters::-webkit-scrollbar { display: none; }
-          .mpay-filters .btn {
-            flex-shrink: 0;
-            white-space: nowrap;
-          }
-
-          .mpay-desktop { display: none !important; }
-          .mpay-mobile {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding: 12px;
-          }
-
-          .mpay-card {
-            background: var(--card-bg, #fff);
-            border: 1px solid var(--border, #e5e7eb);
-            border-radius: 12px;
-            padding: 14px 16px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-          }
-          .mpay-card-head {
-            display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid var(--border, #eef0f3);
           }
-          .mpay-card-id {
-            font-size: 11px;
-            background: var(--bg-soft, #f3f4f6);
-            padding: 3px 8px;
-            border-radius: 6px;
-            color: var(--muted, #6b7280);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            max-width: 60%;
-            font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-          }
-          .mpay-card-amount {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: var(--primary, #4f46e5);
-            margin-bottom: 12px;
-          }
-          .mpay-card-body {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding-top: 10px;
-            border-top: 1px dashed var(--border, #eef0f3);
-          }
-          .mpay-card-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-          }
-          .mpay-label {
-            color: var(--muted, #6b7280);
-            font-weight: 500;
-            flex-shrink: 0;
-          }
-          .mpay-value {
-            color: var(--text, #111827);
-            font-weight: 500;
-            text-align: right;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            max-width: 65%;
-          }
-          .mpay-muted {
-            color: var(--muted, #6b7280);
-            font-weight: 400;
-            font-size: 12.5px;
-          }
-
-          /* ✅ Pagination — mobile */
-          .mpay-pagination {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-            padding: 14px;
-          }
-          .mpay-pag-left {
-            justify-content: space-between;
-            width: 100%;
-          }
-          .mpay-pag-right {
-            justify-content: center;
-            width: 100%;
-          }
-          .mpay-pag-num { min-width: 32px; height: 32px; font-size: 13px; }
-          .mpay-pag-btn { width: 32px; height: 32px; }
+          .mpay2-tab { flex: 1; justify-content: center; padding: 6px 8px; }
+          .mpay2-pagination { flex-direction: column; align-items: stretch; }
+          .mpay2-pag-left, .mpay2-pag-right { justify-content: space-between; }
         }
-
-        @media (max-width: 420px) {
-          .mpay-card { padding: 12px; }
-          .mpay-card-amount { font-size: 20px; }
-          .mpay-card-row { font-size: 12.5px; }
-          .mpay-card-id { font-size: 10px; }
-
-          .mpay-pag-info { font-size: 12px; }
-          .mpay-pag-size { font-size: 12px; }
-          .mpay-pag-numbers { gap: 2px; }
-          .mpay-pag-num { min-width: 30px; height: 30px; padding: 0 6px; }
+        @media (max-width: 480px) {
+          .mpay2-card-grid { grid-template-columns: 1fr; gap: 8px; }
         }
       `}</style>
     </div>

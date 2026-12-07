@@ -19,7 +19,7 @@ const interStyle = {
 }
 const headingStyle = {
   ...interStyle,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: '-0.02em',
 }
 
@@ -71,11 +71,6 @@ const IconGlobe = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="9" /><line x1="3" y1="12" x2="21" y2="12" />
     <path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z" />
-  </svg>
-)
-const IconPlus = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
   </svg>
 )
 const IconChevronDown = ({ size = 14 }) => (
@@ -138,35 +133,35 @@ const getPageNumbers = (current, total) => {
    HELPERS
    ============================================================ */
 const CATEGORY_STYLES = {
-  'gym': { color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.1)', icon: '💪' },
-  'fitness': { color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.1)', icon: '💪' },
-  'medical': { color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.1)', icon: '🏥' },
-  'medical and clinic': { color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.1)', icon: '🏥' },
-  'education': { color: '#ec4899', bg: 'rgba(236, 72, 153, 0.1)', icon: '🎓' },
-  'photography': { color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)', icon: '📷' },
-  'salon': { color: '#10b981', bg: 'rgba(16, 185, 129, 0.1)', icon: '✂️' },
-  'salon & spa': { color: '#10b981', bg: 'rgba(16, 185, 129, 0.1)', icon: '✂️' },
-  'real estate': { color: '#f97316', bg: 'rgba(249, 115, 22, 0.1)', icon: '🏠' },
-  'portfolio': { color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.1)', icon: '💼' },
+  'gym': { color: '#7c3aed', bg: '#f5f3ff', icon: '💪' },
+  'fitness': { color: '#7c3aed', bg: '#f5f3ff', icon: '💪' },
+  'medical': { color: '#0284c7', bg: '#f0f9ff', icon: '🏥' },
+  'medical and clinic': { color: '#0284c7', bg: '#f0f9ff', icon: '🏥' },
+  'education': { color: '#db2777', bg: '#fdf2f8', icon: '🎓' },
+  'photography': { color: '#d97706', bg: '#fffbeb', icon: '📷' },
+  'salon': { color: '#059669', bg: '#ecfdf5', icon: '✂️' },
+  'salon & spa': { color: '#059669', bg: '#ecfdf5', icon: '✂️' },
+  'real estate': { color: '#ea580c', bg: '#fff7ed', icon: '🏠' },
+  'portfolio': { color: '#0891b2', bg: '#ecfeff', icon: '💼' },
 }
 function getCategoryStyle(name) {
   const key = (name || '').toLowerCase().trim()
   return CATEGORY_STYLES[key] || {
-    color: '#64748b',
-    bg: 'rgba(100, 116, 139, 0.1)',
+    color: '#475569',
+    bg: '#f1f5f9',
     icon: '📁',
   }
 }
 
 const AVATAR_COLORS = [
-  { bg: '#6366f1', text: '#ffffff' },
-  { bg: '#8b5cf6', text: '#ffffff' },
-  { bg: '#06b6d4', text: '#ffffff' },
-  { bg: '#10b981', text: '#ffffff' },
-  { bg: '#f59e0b', text: '#ffffff' },
-  { bg: '#ec4899', text: '#ffffff' },
-  { bg: '#f97316', text: '#ffffff' },
-  { bg: '#3b82f6', text: '#ffffff' },
+  { bg: '#eef2ff', text: '#4f46e5' },
+  { bg: '#f5f3ff', text: '#7c3aed' },
+  { bg: '#ecfeff', text: '#0891b2' },
+  { bg: '#ecfdf5', text: '#059669' },
+  { bg: '#fffbeb', text: '#d97706' },
+  { bg: '#fdf2f8', text: '#db2777' },
+  { bg: '#fff7ed', text: '#ea580c' },
+  { bg: '#eff6ff', text: '#2563eb' },
 ]
 function getAvatarColor(name) {
   const str = String(name || 'A')
@@ -391,110 +386,116 @@ export default function ManageUsers() {
   if (error) return <ErrorState message={error} onRetry={load} />
 
   return (
-    <div className="um-root" style={interStyle}>
-
+    <div className="um2-root" style={interStyle}>
       {/* ---------- Page Head ---------- */}
-      <div className="um-head">
+      <div className="um2-head">
         <div>
-          <h1 className="um-title" style={headingStyle}>Users</h1>
-          <p className="um-sub" style={{ ...interStyle, fontWeight: 400 }}>
+          <h1 className="um2-title" style={headingStyle}>Users</h1>
+          <p className="um2-sub">
             Manage your website builder users and their details
           </p>
         </div>
-        <div className="um-head-right">
-          <div className="um-tabs">
+
+        <div className="um2-head-right">
+          <div className="um2-tabs">
             <button
-              className={`um-tab ${statusFilter === 'all' ? 'is-active' : ''}`}
+              type="button"
+              className={`um2-tab ${statusFilter === 'all' ? 'is-active' : ''}`}
               onClick={() => setStatusFilter('all')}
             >
               All
-              <span className="um-tab-count">{stats.total}</span>
+              <span className="um2-tab-count">{stats.total}</span>
             </button>
             <button
-              className={`um-tab ${statusFilter === 'active' ? 'is-active' : ''}`}
+              type="button"
+              className={`um2-tab ${statusFilter === 'active' ? 'is-active' : ''}`}
               onClick={() => setStatusFilter('active')}
             >
-              <span className="um-tab-dot um-tab-dot-green" />
+              <span className="um2-dot is-green" />
               Active
-              <span className="um-tab-count">{stats.active}</span>
+              <span className="um2-tab-count">{stats.active}</span>
             </button>
             <button
-              className={`um-tab ${statusFilter === 'inactive' ? 'is-active' : ''}`}
+              type="button"
+              className={`um2-tab ${statusFilter === 'inactive' ? 'is-active' : ''}`}
               onClick={() => setStatusFilter('inactive')}
             >
-              <span className="um-tab-dot um-tab-dot-red" />
+              <span className="um2-dot is-red" />
               Inactive
-              <span className="um-tab-count">{stats.inactive}</span>
+              <span className="um2-tab-count">{stats.inactive}</span>
             </button>
           </div>
-          <button className="um-btn-primary">
-            <IconPlus size={15} /> Add User
-          </button>
         </div>
       </div>
 
-      {/* ---------- Filter Bar ---------- */}
-      <div className="um-filter-bar">
-        <div className="um-filter-search">
-          <IconSearch size={16} />
-          <input
-            type="text"
-            placeholder="Search users..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
+      {/* ---------- Unified Table & Filter Card ---------- */}
+      <div className="um2-surface">
+        {/* Filter Toolbar */}
+        <div className="um2-toolbar">
+          <div className="um2-search">
+            <IconSearch size={15} />
+            <input
+              type="text"
+              placeholder="Search by username, mobile, or category..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
 
-        <div className="um-filter-select">
-          <span className="um-filter-label">Category</span>
-          <div className="um-select-wrap">
-            <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-              <option value="all">All Categories</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-            <IconChevronDown size={13} />
+          <div className="um2-filters">
+            <div className="um2-select-box">
+              <select
+                aria-label="Filter by category"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+              >
+                <option value="all">All Categories</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+              <IconChevronDown size={13} />
+            </div>
+
+            <div className="um2-select-box">
+              <select
+                aria-label="Filter by plan"
+                value={planFilter}
+                onChange={(e) => setPlanFilter(e.target.value)}
+              >
+                <option value="all">All Plans</option>
+                {plans.map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+              <IconChevronDown size={13} />
+            </div>
+
+            <div className="um2-select-box">
+              <select
+                aria-label="Filter by status"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <IconChevronDown size={13} />
+            </div>
+
+            <button type="button" className="um2-filter-btn" title="More filters">
+              <IconFilter size={15} />
+            </button>
           </div>
         </div>
 
-        <div className="um-filter-select">
-          <span className="um-filter-label">Plan</span>
-          <div className="um-select-wrap">
-            <select value={planFilter} onChange={(e) => setPlanFilter(e.target.value)}>
-              <option value="all">All Plans</option>
-              {plans.map((p) => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </select>
-            <IconChevronDown size={13} />
-          </div>
-        </div>
-
-        <div className="um-filter-select">
-          <span className="um-filter-label">Status</span>
-          <div className="um-select-wrap">
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-            <IconChevronDown size={13} />
-          </div>
-        </div>
-
-        <button className="um-filter-icon" title="More filters">
-          <IconFilter size={16} />
-        </button>
-      </div>
-
-      {/* ---------- Table ---------- */}
-      <div className="um-table-card">
+        {/* Content */}
         {filtered.length === 0 ? (
-          <div className="um-empty">
-            <div className="um-empty-icon"><IconSearch size={28} /></div>
-            <div className="um-empty-title">No users found</div>
-            <div className="um-empty-sub">
+          <div className="um2-empty">
+            <div className="um2-empty-ico"><IconSearch size={24} /></div>
+            <div className="um2-empty-title">No users found</div>
+            <div className="um2-empty-sub">
               {query || statusFilter !== 'all' || categoryFilter !== 'all' || planFilter !== 'all'
                 ? 'Try adjusting your search or filters'
                 : 'Users will appear here once they register'}
@@ -503,18 +504,18 @@ export default function ManageUsers() {
         ) : (
           <>
             {/* ==================== DESKTOP TABLE ==================== */}
-            <div className="um-table-wrap um-desktop">
-              <table className="um-table">
+            <div className="um2-table-wrap um2-desktop">
+              <table className="um2-table">
                 <thead>
                   <tr>
-                    <th><span className="um-th-inner"><IconUsers size={13} /> USER <IconSort size={11} /></span></th>
-                    <th><span className="um-th-inner">CATEGORY <IconSort size={11} /></span></th>
-                    <th><span className="um-th-inner">PLAN <IconSort size={11} /></span></th>
-                    <th><span className="um-th-inner"><IconGlobe size={13} /> WEBSITE <IconSort size={11} /></span></th>
-                    <th><span className="um-th-inner">PAYMENT <IconSort size={11} /></span></th>
-                    <th><span className="um-th-inner">STATUS <IconSort size={11} /></span></th>
-                    <th><span className="um-th-inner"><IconCalendar size={13} /> JOINED <IconSort size={11} /></span></th>
-                    <th className="um-th-actions">ACTION</th>
+                    <th><span className="um2-th"><IconUsers size={12} /> User <IconSort size={10} /></span></th>
+                    <th><span className="um2-th">Category <IconSort size={10} /></span></th>
+                    <th><span className="um2-th">Plan <IconSort size={10} /></span></th>
+                    <th><span className="um2-th"><IconGlobe size={12} /> Website <IconSort size={10} /></span></th>
+                    <th><span className="um2-th">Payment <IconSort size={10} /></span></th>
+                    <th><span className="um2-th">Status <IconSort size={10} /></span></th>
+                    <th><span className="um2-th"><IconCalendar size={12} /> Joined <IconSort size={10} /></span></th>
+                    <th className="um2-th-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -534,109 +535,117 @@ export default function ManageUsers() {
                     const uid = u.id || u._id
 
                     return (
-                      <tr key={uid} className="um-tr">
+                      <tr key={uid}>
                         <td>
-                          <div className="um-user-cell">
-                            <div className="um-avatar" style={{ background: avatarColor.bg, color: avatarColor.text }}>
+                          <div className="um2-user">
+                            <div
+                              className="um2-avatar"
+                              style={{ background: avatarColor.bg, color: avatarColor.text }}
+                            >
                               {initial}
                             </div>
-                            <div className="um-user-info">
-                              <div className="um-user-name">{u.username}</div>
-                              <div className="um-user-mobile">{u.mobile || '—'}</div>
+                            <div className="um2-user-meta">
+                              <div className="um2-uname">{u.username}</div>
+                              <div className="um2-umobile">{u.mobile || '—'}</div>
                             </div>
                           </div>
                         </td>
 
                         <td>
                           {catName !== '—' ? (
-                            <span className="um-cat-pill" style={{ background: catStyle.bg, color: catStyle.color }}>
-                              <span className="um-cat-icon">{catStyle.icon}</span>
-                              {catName}
+                            <span
+                              className="um2-cat"
+                              style={{ background: catStyle.bg, color: catStyle.color }}
+                            >
+                              <span>{catStyle.icon}</span>
+                              <span className="um2-cat-text">{catName}</span>
                             </span>
                           ) : (
-                            <span className="um-muted">—</span>
+                            <span className="um2-muted">—</span>
                           )}
                         </td>
 
                         <td>
                           {planName ? (
-                            <span className="um-plan-pill">
-                              <span className="um-plan-name">{planName}</span>
-                              {planPrice && <span className="um-plan-price">· {planPrice}</span>}
+                            <span className="um2-plan">
+                              <span className="um2-plan-name">{planName}</span>
+                              {planPrice && <span className="um2-plan-price">· ₹{planPrice}</span>}
                             </span>
                           ) : (
-                            <span className="um-muted">—</span>
+                            <span className="um2-muted">—</span>
                           )}
                         </td>
 
                         <td>
                           {websiteName ? (
-                            <div className="um-website">
-                              <IconGlobe size={13} />
-                              <span className="um-website-name" title={websiteName}>{websiteName}</span>
+                            <div className="um2-site" title={websiteName}>
+                              <IconGlobe size={12} />
+                              <span className="um2-site-name">{websiteName}</span>
                             </div>
                           ) : (
-                            <span className="um-muted">—</span>
+                            <span className="um2-muted">—</span>
                           )}
                         </td>
 
                         <td>
                           {isPaid ? (
-                            <span className="um-pay-badge is-paid">
+                            <span className="um2-pay is-paid">
                               Paid
                               {payment?.amount && (
-                                <span className="um-pay-amt">₹{Number(payment.amount).toLocaleString('en-IN')}</span>
+                                <span className="um2-pay-amt">
+                                  ₹{Number(payment.amount).toLocaleString('en-IN')}
+                                </span>
                               )}
                             </span>
                           ) : isPending ? (
-                            <span className="um-pay-badge is-pending">
-                              <span className="um-dot um-dot-amber" />
+                            <span className="um2-pay is-pending">
+                              <span className="um2-dot is-amber" />
                               Pending
                             </span>
                           ) : (
-                            <span className="um-muted">—</span>
+                            <span className="um2-muted">—</span>
                           )}
                         </td>
 
                         <td>
-                          <span className={`um-status ${u.is_active ? 'is-active' : 'is-inactive'}`}>
-                            <span className={`um-dot ${u.is_active ? 'um-dot-green' : 'um-dot-red'}`} />
+                          <span className={`um2-status ${u.is_active ? 'is-active' : 'is-inactive'}`}>
+                            <span className={`um2-dot ${u.is_active ? 'is-green' : 'is-red'}`} />
                             {u.is_active ? 'Active' : 'Inactive'}
                           </span>
                         </td>
 
                         <td>
-                          <span className="um-date">
-                            <IconCalendar size={12} />
-                            {formatDate(u.created_at)}
-                          </span>
+                          <span className="um2-date">{formatDate(u.created_at)}</span>
                         </td>
 
-                        <td className="um-td-actions">
-                          <div className="um-actions">
+                        <td className="um2-td-right">
+                          <div className="um2-actions">
                             <button
-                              className="um-icon-btn"
+                              type="button"
+                              className="um2-act-btn"
                               title="View"
                               onClick={() => openView(u)}
                             >
-                              <IconEye size={15} />
+                              <IconEye size={14} />
                             </button>
 
                             <button
-                              className="um-icon-btn"
+                              type="button"
+                              className="um2-act-btn"
                               title="Edit"
                               onClick={() => openEdit(u)}
                             >
-                              <IconEdit size={15} />
+                              <IconEdit size={14} />
                             </button>
 
                             <button
-                              className="um-icon-btn um-icon-danger"
+                              type="button"
+                              className="um2-act-btn is-danger"
                               title={u.is_active ? 'Deactivate' : 'Activate'}
                               onClick={() => toggleUser(u)}
                               disabled={isActionLoading}
                             >
-                              {isActionLoading ? <span className="um-spinner" /> : <IconTrash size={15} />}
+                              {isActionLoading ? <span className="um2-spinner" /> : <IconTrash size={14} />}
                             </button>
                           </div>
                         </td>
@@ -648,7 +657,7 @@ export default function ManageUsers() {
             </div>
 
             {/* ==================== MOBILE CARDS ==================== */}
-            <div className="um-mobile">
+            <div className="um2-mobile">
               {paginated.map((u) => {
                 const initial = (u.username || '?').charAt(0).toUpperCase()
                 const avatarColor = getAvatarColor(u.username)
@@ -665,100 +674,101 @@ export default function ManageUsers() {
                 const uid = u.id || u._id
 
                 return (
-                  <div key={uid} className="um-card">
-                    <div className="um-card-head">
-                      <div className="um-avatar" style={{ background: avatarColor.bg, color: avatarColor.text }}>
-                        {initial}
+                  <div key={uid} className="um2-mcard">
+                    <div className="um2-mcard-head">
+                      <div className="um2-user">
+                        <div
+                          className="um2-avatar"
+                          style={{ background: avatarColor.bg, color: avatarColor.text }}
+                        >
+                          {initial}
+                        </div>
+                        <div className="um2-user-meta">
+                          <div className="um2-uname">{u.username}</div>
+                          <div className="um2-umobile">{u.mobile || '—'}</div>
+                        </div>
                       </div>
-                      <div className="um-card-head-info">
-                        <div className="um-card-name">{u.username}</div>
-                        <div className="um-card-mobile">{u.mobile || '—'}</div>
-                      </div>
-                      <span className={`um-status ${u.is_active ? 'is-active' : 'is-inactive'}`}>
-                        <span className={`um-dot ${u.is_active ? 'um-dot-green' : 'um-dot-red'}`} />
+                      <span className={`um2-status ${u.is_active ? 'is-active' : 'is-inactive'}`}>
+                        <span className={`um2-dot ${u.is_active ? 'is-green' : 'is-red'}`} />
                         {u.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </div>
 
-                    <div className="um-card-body">
-                      <div className="um-card-row">
-                        <span className="um-card-label">Category</span>
-                        <span className="um-card-value">
-                          {catName !== '—' ? (
-                            <span className="um-cat-pill" style={{ background: catStyle.bg, color: catStyle.color }}>
-                              <span className="um-cat-icon">{catStyle.icon}</span>
-                              {catName}
-                            </span>
-                          ) : '—'}
-                        </span>
+                    <div className="um2-mcard-grid">
+                      <div className="um2-mcell">
+                        <span className="um2-mlabel">Category</span>
+                        {catName !== '—' ? (
+                          <span
+                            className="um2-cat"
+                            style={{ background: catStyle.bg, color: catStyle.color }}
+                          >
+                            <span>{catStyle.icon}</span>
+                            <span className="um2-cat-text">{catName}</span>
+                          </span>
+                        ) : <span className="um2-muted">—</span>}
                       </div>
 
-                      <div className="um-card-row">
-                        <span className="um-card-label">Plan</span>
-                        <span className="um-card-value">
-                          {planName ? (
-                            <span className="um-plan-pill">
-                              <span className="um-plan-name">{planName}</span>
-                              {planPrice && <span className="um-plan-price">· {planPrice}</span>}
-                            </span>
-                          ) : '—'}
-                        </span>
+                      <div className="um2-mcell">
+                        <span className="um2-mlabel">Plan</span>
+                        {planName ? (
+                          <span className="um2-plan">
+                            <span className="um2-plan-name">{planName}</span>
+                            {planPrice && <span className="um2-plan-price">· ₹{planPrice}</span>}
+                          </span>
+                        ) : <span className="um2-muted">—</span>}
                       </div>
 
-                      <div className="um-card-row">
-                        <span className="um-card-label">Website</span>
-                        <span className="um-card-value">
-                          {websiteName ? (
-                            <span className="um-website">
-                              <IconGlobe size={12} />
-                              <span className="um-website-name" title={websiteName}>{websiteName}</span>
-                            </span>
-                          ) : '—'}
-                        </span>
+                      <div className="um2-mcell">
+                        <span className="um2-mlabel">Website</span>
+                        {websiteName ? (
+                          <span className="um2-site" title={websiteName}>
+                            <IconGlobe size={12} />
+                            <span className="um2-site-name">{websiteName}</span>
+                          </span>
+                        ) : <span className="um2-muted">—</span>}
                       </div>
 
-                      <div className="um-card-row">
-                        <span className="um-card-label">Payment</span>
-                        <span className="um-card-value">
-                          {isPaid ? (
-                            <span className="um-pay-badge is-paid">
-                              Paid
-                              {payment?.amount && (
-                                <span className="um-pay-amt">₹{Number(payment.amount).toLocaleString('en-IN')}</span>
-                              )}
-                            </span>
-                          ) : isPending ? (
-                            <span className="um-pay-badge is-pending">
-                              <span className="um-dot um-dot-amber" />
-                              Pending
-                            </span>
-                          ) : '—'}
-                        </span>
-                      </div>
-
-                      <div className="um-card-row">
-                        <span className="um-card-label">Joined</span>
-                        <span className="um-card-value um-muted">
-                          <IconCalendar size={12} /> {formatDate(u.created_at)}
-                        </span>
+                      <div className="um2-mcell">
+                        <span className="um2-mlabel">Payment</span>
+                        {isPaid ? (
+                          <span className="um2-pay is-paid">
+                            Paid
+                            {payment?.amount && (
+                              <span className="um2-pay-amt">
+                                ₹{Number(payment.amount).toLocaleString('en-IN')}
+                              </span>
+                            )}
+                          </span>
+                        ) : isPending ? (
+                          <span className="um2-pay is-pending">
+                            <span className="um2-dot is-amber" />
+                            Pending
+                          </span>
+                        ) : <span className="um2-muted">—</span>}
                       </div>
                     </div>
 
-                    <div className="um-card-actions">
-                      <button className="um-icon-btn" title="View" onClick={() => openView(u)}>
-                        <IconEye size={16} />
-                      </button>
-                      <button className="um-icon-btn" title="Edit" onClick={() => openEdit(u)}>
-                        <IconEdit size={16} />
-                      </button>
-                      <button
-                        className="um-icon-btn um-icon-danger"
-                        title={u.is_active ? 'Deactivate' : 'Activate'}
-                        onClick={() => toggleUser(u)}
-                        disabled={isActionLoading}
-                      >
-                        {isActionLoading ? <span className="um-spinner" /> : <IconTrash size={16} />}
-                      </button>
+                    <div className="um2-mcard-foot">
+                      <span className="um2-date">
+                        <IconCalendar size={12} /> {formatDate(u.created_at)}
+                      </span>
+                      <div className="um2-actions">
+                        <button type="button" className="um2-act-btn" title="View" onClick={() => openView(u)}>
+                          <IconEye size={15} />
+                        </button>
+                        <button type="button" className="um2-act-btn" title="Edit" onClick={() => openEdit(u)}>
+                          <IconEdit size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="um2-act-btn is-danger"
+                          title={u.is_active ? 'Deactivate' : 'Activate'}
+                          onClick={() => toggleUser(u)}
+                          disabled={isActionLoading}
+                        >
+                          {isActionLoading ? <span className="um2-spinner" /> : <IconTrash size={15} />}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )
@@ -771,14 +781,14 @@ export default function ManageUsers() {
             ✅ PAGINATION
             ============================================================ */}
         {totalItems > 0 && (
-          <div className="um-pagination">
-            <div className="um-pag-left">
-              <span className="um-pag-info">
+          <div className="um2-pagination">
+            <div className="um2-pag-left">
+              <span className="um2-pag-info">
                 Showing <strong>{startIndex + 1}</strong>–<strong>{endIndex}</strong> of{' '}
                 <strong>{totalItems}</strong> users
               </span>
 
-              <div className="um-pag-size">
+              <div className="um2-pag-size">
                 <label>Rows:</label>
                 <select
                   value={itemsPerPage}
@@ -794,24 +804,26 @@ export default function ManageUsers() {
               </div>
             </div>
 
-            <div className="um-pag-right">
+            <div className="um2-pag-right">
               <button
-                className="um-pag-btn"
+                type="button"
+                className="um2-pag-btn"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
                 aria-label="Previous page"
               >
-                <IconChevronLeft size={15} />
+                <IconChevronLeft size={14} />
               </button>
 
-              <div className="um-pag-numbers">
+              <div className="um2-pag-nums">
                 {getPageNumbers(currentPage, totalPages).map((p, idx) =>
                   p === '...' ? (
-                    <span key={`dots-${idx}`} className="um-pag-dots">…</span>
+                    <span key={`dots-${idx}`} className="um2-pag-dots">…</span>
                   ) : (
                     <button
+                      type="button"
                       key={p}
-                      className={`um-pag-num ${currentPage === p ? 'is-active' : ''}`}
+                      className={`um2-pag-num ${currentPage === p ? 'is-active' : ''}`}
                       onClick={() => setCurrentPage(p)}
                     >
                       {p}
@@ -821,12 +833,13 @@ export default function ManageUsers() {
               </div>
 
               <button
-                className="um-pag-btn"
+                type="button"
+                className="um2-pag-btn"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
                 aria-label="Next page"
               >
-                <IconChevronRight size={15} />
+                <IconChevronRight size={14} />
               </button>
             </div>
           </div>
@@ -845,39 +858,39 @@ export default function ManageUsers() {
         }
       >
         {viewUser && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="um-modal-row">
-              <span className="um-modal-label">Username</span>
-              <span className="um-modal-value">{viewUser.username}</span>
+          <div className="um2-modal-list">
+            <div className="um2-modal-row">
+              <span className="um2-modal-label">Username</span>
+              <span className="um2-modal-val">{viewUser.username}</span>
             </div>
-            <div className="um-modal-row">
-              <span className="um-modal-label">Mobile</span>
-              <span className="um-modal-value">{viewUser.mobile || '—'}</span>
+            <div className="um2-modal-row">
+              <span className="um2-modal-label">Mobile</span>
+              <span className="um2-modal-val">{viewUser.mobile || '—'}</span>
             </div>
-            <div className="um-modal-row">
-              <span className="um-modal-label">Category</span>
-              <span className="um-modal-value">{viewUser.category?.name || '—'}</span>
+            <div className="um2-modal-row">
+              <span className="um2-modal-label">Category</span>
+              <span className="um2-modal-val">{viewUser.category?.name || '—'}</span>
             </div>
-            <div className="um-modal-row">
-              <span className="um-modal-label">Plan</span>
-              <span className="um-modal-value">{viewUser.preferred_plan?.name || '—'}</span>
+            <div className="um2-modal-row">
+              <span className="um2-modal-label">Plan</span>
+              <span className="um2-modal-val">{viewUser.preferred_plan?.name || '—'}</span>
             </div>
-            <div className="um-modal-row">
-              <span className="um-modal-label">Website</span>
-              <span className="um-modal-value">{getWebsiteName(viewUser) || '—'}</span>
+            <div className="um2-modal-row">
+              <span className="um2-modal-label">Website</span>
+              <span className="um2-modal-val">{getWebsiteName(viewUser) || '—'}</span>
             </div>
-            <div className="um-modal-row">
-              <span className="um-modal-label">Status</span>
-              <span className="um-modal-value">
-                <span className={`um-status ${viewUser.is_active ? 'is-active' : 'is-inactive'}`}>
-                  <span className={`um-dot ${viewUser.is_active ? 'um-dot-green' : 'um-dot-red'}`} />
+            <div className="um2-modal-row">
+              <span className="um2-modal-label">Status</span>
+              <span className="um2-modal-val">
+                <span className={`um2-status ${viewUser.is_active ? 'is-active' : 'is-inactive'}`}>
+                  <span className={`um2-dot ${viewUser.is_active ? 'is-green' : 'is-red'}`} />
                   {viewUser.is_active ? 'Active' : 'Inactive'}
                 </span>
               </span>
             </div>
-            <div className="um-modal-row">
-              <span className="um-modal-label">Joined</span>
-              <span className="um-modal-value">{formatDate(viewUser.created_at)}</span>
+            <div className="um2-modal-row">
+              <span className="um2-modal-label">Joined</span>
+              <span className="um2-modal-val">{formatDate(viewUser.created_at)}</span>
             </div>
           </div>
         )}
@@ -916,7 +929,7 @@ export default function ManageUsers() {
             placeholder="+91 ..."
           />
         </div>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 500, color: '#334155' }}>
           <input
             type="checkbox"
             checked={editForm.is_active}
@@ -925,6 +938,568 @@ export default function ManageUsers() {
           Active
         </label>
       </Modal>
+
+      {/* ============ MODERN SCOPED UI STYLES ============ */}
+      <style>{`
+        .um2-root {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 4px 0 28px;
+          color: #0f172a;
+        }
+
+        /* Head */
+        .um2-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 18px;
+          flex-wrap: wrap;
+        }
+        .um2-title {
+          font-size: 21px;
+          color: #0f172a;
+          margin: 0 0 3px;
+          line-height: 1.25;
+        }
+        .um2-sub {
+          font-size: 13px;
+          color: #64748b;
+          margin: 0;
+          font-weight: 400;
+        }
+        .um2-head-right {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        /* Segmented Tabs */
+        .um2-tabs {
+          display: inline-flex;
+          align-items: center;
+          background: #f1f5f9;
+          padding: 3px;
+          border-radius: 10px;
+          border: 1px solid #e2e8f0;
+          gap: 2px;
+        }
+        .um2-tab {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: none;
+          background: transparent;
+          border-radius: 7px;
+          font-size: 12.5px;
+          font-weight: 500;
+          color: #475569;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.16s ease;
+        }
+        .um2-tab:hover { color: #0f172a; }
+        .um2-tab.is-active {
+          background: #ffffff;
+          color: #0f172a;
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+        .um2-tab-count {
+          font-size: 11px;
+          font-weight: 600;
+          color: #64748b;
+          background: #e2e8f0;
+          padding: 1px 6px;
+          border-radius: 999px;
+          font-variant-numeric: tabular-nums;
+        }
+        .um2-tab.is-active .um2-tab-count {
+          background: #eef2ff;
+          color: #4f46e5;
+        }
+
+        /* Unified Surface Card */
+        .um2-surface {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          overflow: hidden;
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+
+        /* Toolbar */
+        .um2-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 14px 16px;
+          border-bottom: 1px solid #f1f5f9;
+          flex-wrap: wrap;
+        }
+        .um2-search {
+          flex: 1;
+          min-width: 220px;
+          max-width: 360px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 9px;
+          padding: 0 12px;
+          height: 36px;
+          color: #94a3b8;
+          transition: border-color 0.16s ease, background 0.16s ease;
+        }
+        .um2-search:focus-within {
+          background: #ffffff;
+          border-color: #6366f1;
+          color: #4f46e5;
+        }
+        .um2-search input {
+          border: none;
+          outline: none;
+          background: transparent;
+          width: 100%;
+          font-size: 13px;
+          color: #0f172a;
+          font-family: inherit;
+        }
+        .um2-search input::placeholder { color: #94a3b8; }
+
+        .um2-filters {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .um2-select-box {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+        }
+        .um2-select-box select {
+          appearance: none;
+          height: 36px;
+          padding: 0 28px 0 11px;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 9px;
+          font-size: 12.5px;
+          font-weight: 500;
+          color: #334155;
+          font-family: inherit;
+          cursor: pointer;
+          outline: none;
+          transition: border-color 0.15s ease;
+        }
+        .um2-select-box select:hover,
+        .um2-select-box select:focus {
+          border-color: #cbd5e1;
+        }
+        .um2-select-box svg {
+          position: absolute;
+          right: 9px;
+          pointer-events: none;
+          color: #64748b;
+        }
+        .um2-filter-btn {
+          width: 36px;
+          height: 36px;
+          border-radius: 9px;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
+          color: #64748b;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+        .um2-filter-btn:hover {
+          background: #f8fafc;
+          color: #0f172a;
+        }
+
+        /* Desktop Table */
+        .um2-table-wrap {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .um2-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12.5px;
+        }
+        .um2-table thead th {
+          text-align: left;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          color: #64748b;
+          background: #f8fafc;
+          padding: 10px 12px;
+          border-bottom: 1px solid #e2e8f0;
+          white-space: nowrap;
+        }
+        .um2-th {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+        }
+        .um2-th-right, .um2-td-right { text-align: right !important; }
+        .um2-table tbody td {
+          padding: 11px 12px;
+          border-bottom: 1px solid #f1f5f9;
+          vertical-align: middle;
+          white-space: nowrap;
+        }
+        .um2-table tbody tr:last-child td { border-bottom: none; }
+        .um2-table tbody tr { transition: background 0.14s ease; }
+        .um2-table tbody tr:hover td { background: #f8fafc; }
+
+        /* Cells */
+        .um2-user {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .um2-avatar {
+          width: 32px;
+          height: 32px;
+          border-radius: 9px;
+          font-size: 12.5px;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .um2-user-meta { display: flex; flex-direction: column; gap: 1px; }
+        .um2-uname { font-size: 13px; font-weight: 500; color: #0f172a; line-height: 1.25; }
+        .um2-umobile { font-size: 11.5px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+
+        .um2-cat {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 11.5px;
+          font-weight: 500;
+          padding: 3px 9px;
+          border-radius: 999px;
+          max-width: 150px;
+        }
+        .um2-cat-text {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .um2-plan {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 11.5px;
+          font-weight: 500;
+          color: #334155;
+          background: #f1f5f9;
+          padding: 3px 8px;
+          border-radius: 6px;
+        }
+        .um2-plan-price { color: #64748b; font-variant-numeric: tabular-nums; }
+
+        .um2-site {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          color: #475569;
+          max-width: 145px;
+        }
+        .um2-site svg { flex-shrink: 0; color: #94a3b8; }
+        .um2-site-name {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-size: 12.5px;
+        }
+
+        .um2-pay {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 11.5px;
+          font-weight: 500;
+          padding: 3px 8px;
+          border-radius: 6px;
+          font-variant-numeric: tabular-nums;
+        }
+        .um2-pay.is-paid { background: #ecfdf5; color: #059669; }
+        .um2-pay.is-pending { background: #fffbeb; color: #d97706; }
+        .um2-pay-amt {
+          font-weight: 600;
+          padding-left: 5px;
+          border-left: 1px solid rgba(5, 150, 105, 0.25);
+        }
+
+        .um2-status {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 11.5px;
+          font-weight: 500;
+          padding: 3px 9px;
+          border-radius: 999px;
+        }
+        .um2-status.is-active { background: #ecfdf5; color: #059669; }
+        .um2-status.is-inactive { background: #fef2f2; color: #dc2626; }
+
+        .um2-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+        .um2-dot.is-green { background: #10b981; }
+        .um2-dot.is-red { background: #ef4444; }
+        .um2-dot.is-amber { background: #f59e0b; }
+
+        .um2-date {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 12px;
+          color: #64748b;
+          font-variant-numeric: tabular-nums;
+        }
+        .um2-muted { color: #cbd5e1; }
+
+        /* Actions */
+        .um2-actions {
+          display: inline-flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 5px;
+        }
+        .um2-act-btn {
+          width: 30px;
+          height: 30px;
+          border-radius: 7px;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
+          color: #475569;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.14s ease;
+        }
+        .um2-act-btn:hover {
+          background: #f8fafc;
+          border-color: #cbd5e1;
+          color: #0f172a;
+        }
+        .um2-act-btn.is-danger:hover {
+          background: #fef2f2;
+          border-color: #fecaca;
+          color: #dc2626;
+        }
+        .um2-act-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .um2-spinner {
+          width: 12px; height: 12px;
+          border: 2px solid #cbd5e1;
+          border-top-color: #4f46e5;
+          border-radius: 50%;
+          animation: um2spin 0.6s linear infinite;
+        }
+        @keyframes um2spin { to { transform: rotate(360deg); } }
+
+        /* Empty */
+        .um2-empty {
+          padding: 48px 20px;
+          text-align: center;
+        }
+        .um2-empty-ico {
+          width: 48px; height: 48px;
+          margin: 0 auto 12px;
+          border-radius: 12px;
+          background: #f1f5f9;
+          color: #94a3b8;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .um2-empty-title { font-size: 14.5px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+        .um2-empty-sub { font-size: 12.5px; color: #64748b; }
+
+        /* Pagination */
+        .um2-pagination {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 12px 16px;
+          border-top: 1px solid #f1f5f9;
+          background: #fafbfc;
+          flex-wrap: wrap;
+        }
+        .um2-pag-left {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          flex-wrap: wrap;
+        }
+        .um2-pag-info {
+          font-size: 12.5px;
+          color: #64748b;
+          font-variant-numeric: tabular-nums;
+        }
+        .um2-pag-info strong { color: #0f172a; font-weight: 600; }
+        .um2-pag-size {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12px;
+          color: #64748b;
+        }
+        .um2-pag-size select {
+          height: 30px;
+          padding: 0 8px;
+          border: 1px solid #e2e8f0;
+          border-radius: 7px;
+          background: #ffffff;
+          color: #0f172a;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+        .um2-pag-right {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .um2-pag-nums {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .um2-pag-btn, .um2-pag-num {
+          min-width: 30px;
+          height: 30px;
+          padding: 0 8px;
+          border-radius: 7px;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
+          color: #475569;
+          font-size: 12px;
+          font-weight: 500;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.14s ease;
+        }
+        .um2-pag-btn:hover:not(:disabled),
+        .um2-pag-num:hover:not(.is-active) {
+          background: #f1f5f9;
+          color: #0f172a;
+        }
+        .um2-pag-num.is-active {
+          background: #4f46e5;
+          border-color: #4f46e5;
+          color: #ffffff;
+        }
+        .um2-pag-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .um2-pag-dots { padding: 0 4px; color: #94a3b8; font-size: 12px; }
+
+        /* Modal View */
+        .um2-modal-list { display: flex; flex-direction: column; gap: 10px; }
+        .um2-modal-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding-bottom: 10px;
+          border-bottom: 1px solid #f1f5f9;
+          font-size: 13px;
+        }
+        .um2-modal-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .um2-modal-label { color: #64748b; font-weight: 500; }
+        .um2-modal-val { color: #0f172a; font-weight: 500; text-align: right; }
+
+        /* Mobile Cards */
+        .um2-mobile { display: none; padding: 12px; flex-direction: column; gap: 10px; }
+        .um2-mcard {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 13px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .um2-mcard-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .um2-mcard-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          background: #f8fafc;
+          border-radius: 9px;
+          padding: 10px;
+        }
+        .um2-mcell {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          min-width: 0;
+        }
+        .um2-mlabel {
+          font-size: 10.5px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: #94a3b8;
+        }
+        .um2-mcard-foot {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding-top: 10px;
+          border-top: 1px solid #f1f5f9;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+          .um2-toolbar { flex-direction: column; align-items: stretch; }
+          .um2-search { max-width: none; }
+          .um2-filters { width: 100%; }
+          .um2-select-box { flex: 1; min-width: 120px; }
+          .um2-select-box select { width: 100%; }
+        }
+        @media (max-width: 768px) {
+          .um2-desktop { display: none; }
+          .um2-mobile { display: flex; }
+          .um2-head-right { width: 100%; }
+          .um2-tabs { width: 100%; justify-content: space-between; }
+          .um2-tab { flex: 1; justify-content: center; padding: 6px 8px; }
+          .um2-pagination { flex-direction: column; align-items: stretch; }
+          .um2-pag-left, .um2-pag-right { justify-content: space-between; }
+        }
+        @media (max-width: 480px) {
+          .um2-title { font-size: 19px; }
+          .um2-mcard-grid { grid-template-columns: 1fr; gap: 8px; }
+        }
+      `}</style>
     </div>
   )
 }

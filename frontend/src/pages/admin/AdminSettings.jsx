@@ -25,7 +25,7 @@ const interStyle = {
 }
 const headingStyle = {
   ...interStyle,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: '-0.02em',
 }
 
@@ -154,6 +154,7 @@ export default function AdminSettings() {
   /* Site / Branding */
   const [site, setSite] = useState({ logo_url: '', site_name: 'WebsiteBuilder' })
   const [uploadingLogo, setUploadingLogo] = useState(false)
+  const [savingBrand, setSavingBrand] = useState(false)
 
   /* Terms & Conditions */
   const [terms, setTerms] = useState([])
@@ -168,7 +169,7 @@ export default function AdminSettings() {
   const [plansLoading, setPlansLoading] = useState(false)
   const [planSaving, setPlanSaving] = useState({})
 
-  /* ✅ Frontend Content */ 
+  /* ✅ Frontend Content */
   const [frontendContent, setFrontendContent] = useState({
     hero: { title: '', accent: '', subtitle: '' },
     about: { title: '', accent: '', description: '' },
@@ -184,7 +185,7 @@ export default function AdminSettings() {
     adminApi
       .getSiteSettings()
       .then((res) => setSite(res.data?.data || site))
-      .catch(() => {})
+      .catch(() => { })
   }, [])
 
   useEffect(() => {
@@ -355,6 +356,21 @@ export default function AdminSettings() {
     }
   }
 
+  const saveBranding = async () => {
+    setSavingBrand(true)
+    try {
+      await adminApi.updateSiteSettings({
+        site_name: site.site_name,
+        logo_url: site.logo_url,
+      })
+      notify.success('Branding settings saved')
+    } catch (e) {
+      notify.error(e?.response?.data?.message || 'Failed to save branding')
+    } finally {
+      setSavingBrand(false)
+    }
+  }
+
   const removeLogo = async () => {
     if (!window.confirm('Remove logo?')) return
     try {
@@ -431,512 +447,1295 @@ export default function AdminSettings() {
     0
   )
 
+  const TAB_META = [
+    { id: 'security', label: 'Security', note: 'Credentials & access', Icon: IconLock },
+    { id: 'branding', label: 'Branding', note: 'Logo & brand title', Icon: IconImage },
+    { id: 'frontend', label: 'Frontend', note: 'Homepage sections', Icon: IconLayout },
+    { id: 'terms', label: 'Terms', note: 'Legal policies', Icon: IconFile },
+    { id: 'plans', label: 'Plans', note: 'Feature toggles', Icon: IconGrid },
+  ]
+
   return (
-    <div className="as-root" style={interStyle}>
-      <div className="page-head">
+    <div className="stx-root" style={interStyle}>
+      {/* Top Studio Header */}
+      <div className="stx-header">
         <div>
-          <h1 className="page-title" style={headingStyle}>Settings</h1>
-          <p className="page-sub" style={{ ...interStyle, fontWeight: 400 }}>
-            Manage your admin account and site configuration
-          </p>
+          <span className="stx-eyebrow">SYSTEM PREFERENCES</span>
+          <h1 className="stx-title" style={headingStyle}>Settings</h1>
+          <p className="stx-sub">Manage your admin account and site configuration</p>
         </div>
       </div>
 
-      <div className="as-profile-banner">
-        <div className="as-avatar">{initials}</div>
-        <div className="as-profile-info">
-          <div className="as-profile-name">{user?.username || 'Admin'}</div>
-          <div className="as-profile-role">
-            <span className="as-role-badge">
-              <IconUser size={11} /> {user?.role || 'admin'}
-            </span>
-            {user?.mobile && <span className="as-profile-mobile">{user.mobile}</span>}
-          </div>
-        </div>
-      </div>
-
-      <div className="as-tabs">
-        {/* ❌ Account tab removed */}
-        <button className={`as-tab ${tab === 'security' ? 'is-active' : ''}`} onClick={() => setTab('security')}><IconLock size={15} /> Security</button>
-        <button className={`as-tab ${tab === 'branding' ? 'is-active' : ''}`} onClick={() => setTab('branding')}><IconImage size={15} /> Branding</button>
-        {/* ✅ Frontend Content Tab */}
-        <button className={`as-tab ${tab === 'frontend' ? 'is-active' : ''}`} onClick={() => setTab('frontend')}><IconLayout size={15} /> Frontend</button>
-        <button className={`as-tab ${tab === 'terms' ? 'is-active' : ''}`} onClick={() => setTab('terms')}><IconFile size={15} /> Terms</button>
-        <button className={`as-tab ${tab === 'plans' ? 'is-active' : ''}`} onClick={() => setTab('plans')}><IconGrid size={15} /> Plans</button>
-      </div>
-
-      {/* ================= SECURITY (Account details + Password merged) ================= */}
-      {tab === 'security' && (
-        <div className="as-panel">
-          
-          {/* 1. Username Card (from Account) */}
-          <div className="as-card">
-            <div className="as-card-head">
-              <div><div className="as-card-title">Username</div><div className="as-card-sub">Your admin display name</div></div>
-              {!showUsernameForm && (<button className="btn btn-outline btn-sm" onClick={() => { setNewUsername(user?.username || ''); setShowUsernameForm(true) }} style={{ ...interStyle, fontWeight: 500 }}>Change</button>)}
+      {/* Split Workspace: Left Nav Rail + Right Content Canvas */}
+      <div className="stx-shell">
+        <aside className="stx-rail">
+          {/* Soft Indigo Profile Strip (no black box) */}
+          <div className="stx-id-card">
+            <div className="stx-avatar">{initials}</div>
+            <div className="stx-id-body">
+              <div className="stx-id-name">{user?.username || 'Admin'}</div>
+              <div className="stx-id-meta">
+                <span className="stx-role-tag">{user?.role || 'admin'}</span>
+                {user?.mobile && <span className="stx-phone">{user.mobile}</span>}
+              </div>
             </div>
-            {!showUsernameForm ? (
-              <div className="as-value-display"><span className="as-value-text">{user?.username || '—'}</span></div>
-            ) : (
-              <div className="as-inline-form">
-                <input className="form-control" value={newUsername} onChange={(e) => setNewUsername(e.target.value)} placeholder="New username" style={interStyle} autoFocus />
-                <div className="as-inline-actions">
-                  <button className="btn btn-outline btn-sm" onClick={() => setShowUsernameForm(false)} disabled={savingUsername} style={{ ...interStyle, fontWeight: 500 }}>Cancel</button>
-                  <button className="btn btn-primary btn-sm" onClick={saveUsername} disabled={savingUsername} style={{ ...interStyle, fontWeight: 500 }}>{savingUsername ? 'Saving...' : 'Save'}</button>
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* 2. Role & Mobile Card (from Account)
-          <div className="as-card">
-            <div className="as-card-head"><div><div className="as-card-title">Role</div><div className="as-card-sub">Account permission level</div></div></div>
-            <div className="as-value-display"><span className="as-value-text">{user?.role || 'admin'}</span></div>
-          </div> */}
-          
-          {/* <div className="as-card">
-            <div className="as-card-head"><div><div className="as-card-title">Mobile</div><div className="as-card-sub">Contact number</div></div></div>
-            <div className="as-value-display"><span className="as-value-text">{user?.mobile || 'Not set'}</span></div>
-          </div> */}
+          {/* Vertical / Mobile Horizontal Nav */}
+          <nav className="stx-nav" aria-label="Settings sections">
+            {TAB_META.map(({ id, label, note, Icon }) => {
+              const active = tab === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`stx-nav-item ${active ? 'is-active' : ''}`}
+                  onClick={() => setTab(id)}
+                >
+                  <span className="stx-nav-ico">
+                    <Icon size={16} />
+                  </span>
+                  <span className="stx-nav-txt">
+                    <span className="stx-nav-label">{label}</span>
+                    <span className="stx-nav-note">{note}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </nav>
+        </aside>
 
-          {/* 3. Change Password Card (already existing) */}
-          <div className="as-card">
-            <div className="as-card-head"><div><div className="as-card-title">Change Password</div><div className="as-card-sub">Use a strong password that you don't use elsewhere</div></div></div>
-            <div className="as-form">
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Current Password</label>
-                <div className="as-pwd-wrap">
-                  <input className="form-control" type={showCurrent ? 'text' : 'password'} value={pwdForm.current} onChange={(e) => setPwdForm({ ...pwdForm, current: e.target.value })} placeholder="Enter current password" style={interStyle} />
-                  <button type="button" className="as-pwd-toggle" onClick={() => setShowCurrent((v) => !v)} tabIndex={-1}>{showCurrent ? <IconEyeOff size={16} /> : <IconEye size={16} />}</button>
+        <main className="stx-canvas">
+          {/* ================= SECURITY ================= */}
+          {tab === 'security' && (
+            <div className="stx-stack">
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Username</h2>
+                    <p className="stx-box-desc">Your admin display name</p>
+                  </div>
+                  {!showUsernameForm && (
+                    <button
+                      type="button"
+                      className="stx-btn-ghost"
+                      onClick={() => {
+                        setNewUsername(user?.username || '')
+                        setShowUsernameForm(true)
+                      }}
+                    >
+                      Change
+                    </button>
+                  )}
                 </div>
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>New Password</label>
-                <div className="as-pwd-wrap">
-                  <input className="form-control" type={showNext ? 'text' : 'password'} value={pwdForm.next} onChange={(e) => setPwdForm({ ...pwdForm, next: e.target.value })} placeholder="At least 6 characters" style={interStyle} />
-                  <button type="button" className="as-pwd-toggle" onClick={() => setShowNext((v) => !v)} tabIndex={-1}>{showNext ? <IconEyeOff size={16} /> : <IconEye size={16} />}</button>
-                </div>
-                {pwdForm.next && (
-                  <div className="as-strength">
-                    <div className="as-strength-bars">
-                      {[1, 2, 3, 4].map((i) => (<span key={i} className="as-strength-bar" style={{ background: i <= strength.level ? strength.color : '#e5e7eb' }} />))}
+
+                {!showUsernameForm ? (
+                  <div className="stx-pill-field">{user?.username || '—'}</div>
+                ) : (
+                  <div className="stx-inline-box">
+                    <input
+                      className="form-control"
+                      value={newUsername}
+                      onChange={(e) => setNewUsername(e.target.value)}
+                      placeholder="New username"
+                      style={interStyle}
+                      autoFocus
+                    />
+                    <div className="stx-row-end">
+                      <button
+                        type="button"
+                        className="stx-btn-ghost"
+                        onClick={() => setShowUsernameForm(false)}
+                        disabled={savingUsername}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        className="stx-btn-solid"
+                        onClick={saveUsername}
+                        disabled={savingUsername}
+                      >
+                        {savingUsername ? 'Saving...' : 'Save'}
+                      </button>
                     </div>
-                    <span className="as-strength-label" style={{ color: strength.color }}>{strength.label}</span>
                   </div>
                 )}
               </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Confirm New Password</label>
-                <input className="form-control" type={showNext ? 'text' : 'password'} value={pwdForm.confirm} onChange={(e) => setPwdForm({ ...pwdForm, confirm: e.target.value })} placeholder="Re-enter new password" style={interStyle} />
-                {pwdForm.confirm && pwdForm.next === pwdForm.confirm && (<div className="as-match"><IconCheck size={12} /> Passwords match</div>)}
-                {pwdForm.confirm && pwdForm.next !== pwdForm.confirm && (<div className="as-mismatch">Passwords do not match</div>)}
-              </div>
-              <div className="as-form-actions">
-                <button className="btn btn-outline" onClick={() => setPwdForm({ current: '', next: '', confirm: '' })} disabled={savingPwd} style={{ ...interStyle, fontWeight: 500 }}>Clear</button>
-                <button className="btn btn-primary" onClick={savePassword} disabled={savingPwd} style={{ ...interStyle, fontWeight: 500 }}>{savingPwd ? 'Updating...' : 'Update Password'}</button>
-              </div>
-            </div>
-          </div>
 
-        </div>
-      )}
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Change Password</h2>
+                    <p className="stx-box-desc">Use a strong password that you don&apos;t use elsewhere</p>
+                  </div>
+                </div>
 
-      {/* ================= BRANDING ================= */}
-      {tab === 'branding' && (
-        <div className="as-panel">
-          <div className="as-card">
-            <div className="as-card-head"><div><div className="as-card-title">Site Logo</div><div className="as-card-sub">Upload your brand logo. It will appear in the navbar.</div></div></div>
-            <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div className="as-logo-preview">
-                {site.logo_url ? (<img src={getFullUrl(site.logo_url)} alt="Logo" />) : (<span className="as-logo-placeholder">🖼️</span>)}
-              </div>
-              <div style={{ flex: 1, minWidth: 220 }}>
-                <input type="file" accept="image/png,image/jpeg,image/jpg,image/svg+xml,image/webp" onChange={handleLogoUpload} disabled={uploadingLogo} style={{ fontSize: 14, ...interStyle }} />
-                <p className="as-hint">PNG, JPG, SVG, or WebP. Recommended 200×60px, max 5MB.</p>
-                {uploadingLogo && <p className="as-hint">Uploading...</p>}
-                {site.logo_url && !uploadingLogo && (
-                  <button className="btn btn-outline btn-sm" onClick={removeLogo} style={{ marginTop: 10, ...interStyle, fontWeight: 500 }}>Remove Logo</button>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="as-card">
-            <div className="as-card-head"><div><div className="as-card-title">Site Name</div><div className="as-card-sub">Shown in the navbar next to the logo</div></div></div>
-            <input className="form-control" value={site.site_name} onChange={(e) => setSite({ ...site, site_name: e.target.value })} onBlur={async () => { try { await adminApi.updateSiteSettings({ site_name: site.site_name }); notify.success('Site name saved') } catch { notify.error('Failed to save') } }} style={interStyle} placeholder="WebsiteBuilder" />
-          </div>
-        </div>
-      )}
-
-      {/* ================= FRONTEND CONTENT ================= */}
-      {tab === 'frontend' && (
-        <div className="as-panel">
-          <div className="as-card">
-            <div className="as-card-head">
-              <div><div className="as-card-title">Hero Section</div><div className="as-card-sub">Edit the main banner text on the homepage.</div></div>
-            </div>
-            <div className="as-form">
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Title</label>
-                <input className="form-control" value={frontendContent.hero.title} onChange={(e) => setFrontendContent({ ...frontendContent, hero: { ...frontendContent.hero, title: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Accent Text (Colored)</label>
-                <input className="form-control" value={frontendContent.hero.accent} onChange={(e) => setFrontendContent({ ...frontendContent, hero: { ...frontendContent.hero, accent: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Subtitle</label>
-                <textarea className="form-control" rows={3} value={frontendContent.hero.subtitle} onChange={(e) => setFrontendContent({ ...frontendContent, hero: { ...frontendContent.hero, subtitle: e.target.value } })} style={interStyle} />
-              </div>
-            </div>
-          </div>
-
-          <div className="as-card">
-            <div className="as-card-head">
-              <div><div className="as-card-title">About Section</div><div className="as-card-sub">Edit the text shown in the about section.</div></div>
-            </div>
-            <div className="as-form">
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Title</label>
-                <input className="form-control" value={frontendContent.about.title} onChange={(e) => setFrontendContent({ ...frontendContent, about: { ...frontendContent.about, title: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Accent Text (Colored)</label>
-                <input className="form-control" value={frontendContent.about.accent} onChange={(e) => setFrontendContent({ ...frontendContent, about: { ...frontendContent.about, accent: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Description</label>
-                <textarea className="form-control" rows={4} value={frontendContent.about.description} onChange={(e) => setFrontendContent({ ...frontendContent, about: { ...frontendContent.about, description: e.target.value } })} style={interStyle} />
-              </div>
-            </div>
-          </div>
-
-          <div className="as-card">
-            <div className="as-card-head">
-              <div><div className="as-card-title">Footer Section</div><div className="as-card-sub">Edit the text shown in the footer.</div></div>
-            </div>
-            <div className="as-form">
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Description</label>
-                <textarea className="form-control" rows={2} value={frontendContent.footer.description} onChange={(e) => setFrontendContent({ ...frontendContent, footer: { ...frontendContent.footer, description: e.target.value } })} style={interStyle} />
-              </div>
-            </div>
-          </div>
-
-          {/* ✅ Contact Section */}
-          <div className="as-card">
-            <div className="as-card-head">
-              <div><div className="as-card-title">Contact Section</div><div className="as-card-sub">Edit the contact details shown on the website.</div></div>
-            </div>
-            <div className="as-form">
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Email</label>
-                <input className="form-control" value={frontendContent.contact.email} onChange={(e) => setFrontendContent({ ...frontendContent, contact: { ...frontendContent.contact, email: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Phone</label>
-                <input className="form-control" value={frontendContent.contact.phone} onChange={(e) => setFrontendContent({ ...frontendContent, contact: { ...frontendContent.contact, phone: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Address</label>
-                <input className="form-control" value={frontendContent.contact.address} onChange={(e) => setFrontendContent({ ...frontendContent, contact: { ...frontendContent.contact, address: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Working Hours</label>
-                <input className="form-control" value={frontendContent.contact.working_hours} onChange={(e) => setFrontendContent({ ...frontendContent, contact: { ...frontendContent.contact, working_hours: e.target.value } })} style={interStyle} />
-              </div>
-            </div>
-          </div>
-
-          {/* ✅ Social Media Links */}
-          <div className="as-card">
-            <div className="as-card-head">
-              <div><div className="as-card-title">Social Media Links</div><div className="as-card-sub">Edit the social media links shown on the website.</div></div>
-            </div>
-            <div className="as-form">
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Instagram URL</label>
-                <input className="form-control" value={frontendContent.social.instagram} onChange={(e) => setFrontendContent({ ...frontendContent, social: { ...frontendContent.social, instagram: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Twitter (X) URL</label>
-                <input className="form-control" value={frontendContent.social.twitter} onChange={(e) => setFrontendContent({ ...frontendContent, social: { ...frontendContent.social, twitter: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Facebook URL</label>
-                <input className="form-control" value={frontendContent.social.facebook} onChange={(e) => setFrontendContent({ ...frontendContent, social: { ...frontendContent.social, facebook: e.target.value } })} style={interStyle} />
-              </div>
-              <div className="form-group">
-                <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>LinkedIn URL</label>
-                <input className="form-control" value={frontendContent.social.linkedin} onChange={(e) => setFrontendContent({ ...frontendContent, social: { ...frontendContent.social, linkedin: e.target.value } })} style={interStyle} />
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-            <button className="btn btn-primary" onClick={saveFrontendContent} disabled={savingFrontend} style={{ ...interStyle, fontWeight: 500 }}>
-              <IconCheck size={14} /> {savingFrontend ? 'Saving...' : 'Save Frontend Content'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ================= TERMS ================= */}
-      {tab === 'terms' && (
-        <div className="as-panel">
-          <div className="as-card">
-            <div className="as-card-head">
-              <div><div className="as-card-title">Terms & Conditions</div><div className="as-card-sub">Manage legal documents shown in the footer</div></div>
-              <button className="btn btn-primary btn-sm" onClick={openNewTerm} style={{ ...interStyle, fontWeight: 500 }}><IconPlus size={14} /> Add Document</button>
-            </div>
-            {termsLoading ? (
-              <p className="as-terms-loading">Loading...</p>
-            ) : terms.length === 0 ? (
-              <div className="as-terms-empty"><IconFile size={32} /><p>No documents yet</p><span>Click "Add Document" to create one.</span></div>
-            ) : (
-              <div className="as-terms-list">
-                {terms.map((t) => (
-                  <div key={t.id} className="as-term-item">
-                    <div className="as-term-icon"><IconFile size={18} /></div>
-                    <div className="as-term-body">
-                      <div className="as-term-title">{t.title}</div>
-                      <div className="as-term-slug">/terms/<code>{t.slug}</code></div>
-                    </div>
-                    <div className="as-term-actions">
-                      <button className="btn btn-outline btn-sm" onClick={() => openEditTerm(t)} style={{ ...interStyle, fontWeight: 500 }}>Edit</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => deleteTerm(t)} style={{ ...interStyle, fontWeight: 500 }}>Delete</button>
+                <div className="stx-form-col">
+                  <div className="form-group">
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Current Password</label>
+                    <div className="stx-input-wrap">
+                      <input
+                        className="form-control"
+                        type={showCurrent ? 'text' : 'password'}
+                        value={pwdForm.current}
+                        onChange={(e) => setPwdForm({ ...pwdForm, current: e.target.value })}
+                        placeholder="Enter current password"
+                        style={interStyle}
+                      />
+                      <button
+                        type="button"
+                        className="stx-eye"
+                        onClick={() => setShowCurrent((v) => !v)}
+                        tabIndex={-1}
+                      >
+                        {showCurrent ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                      </button>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
 
-          <Modal open={termModalOpen} onClose={() => setTermModalOpen(false)} title={editingTerm ? 'Edit Document' : 'New Document'} footer={<><button className="btn btn-outline" onClick={() => setTermModalOpen(false)} style={{ ...interStyle, fontWeight: 500 }}>Cancel</button><button className="btn btn-primary" onClick={saveTerm} disabled={termSaving} style={{ ...interStyle, fontWeight: 500 }}>{termSaving ? 'Saving...' : 'Save Document'}</button></>}>
-            <div className="form-group">
-              <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Title <span className="req">*</span></label>
-              <input className="form-control" value={termForm.title} onChange={(e) => { const title = e.target.value; const autoSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); setTermForm({ ...termForm, title, slug: editingTerm ? termForm.slug : autoSlug }) }} placeholder="e.g. Terms and Conditions" style={interStyle} />
-            </div>
-            <div className="form-group">
-              <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Slug (URL) <span className="req">*</span></label>
-              <input className="form-control" value={termForm.slug} onChange={(e) => setTermForm({ ...termForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })} placeholder="terms-and-conditions" style={interStyle} />
-              <div className="as-slug-preview">URL: <code>/terms/{termForm.slug || 'slug'}</code></div>
-            </div>
-            <div className="form-group">
-              <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Content</label>
-              <RichEditor value={termForm.content} onChange={(html) => setTermForm({ ...termForm, content: html })} placeholder="Start writing your document..." />
-            </div>
-          </Modal>
-        </div>
-      )}
-
-      {/* ================= PLANS ================= */}
-      {tab === 'plans' && (
-        <div className="as-panel">
-          <div className="as-card ps-head-card">
-            <div className="as-card-head" style={{ paddingBottom: 0, marginBottom: 0, borderBottom: 'none' }}>
-              <div><div className="as-card-title">Plan Feature Control</div><div className="as-card-sub">Enable or disable features for each plan. Changes apply immediately.</div></div>
-            </div>
-            <div className="ps-stats">
-              <div className="ps-stat"><div className="ps-stat-value">{plans.length}</div><div className="ps-stat-label">Plans</div></div>
-              <div className="ps-stat"><div className="ps-stat-value">{AVAILABLE_FEATURES.length}</div><div className="ps-stat-label">Features</div></div>
-              <div className="ps-stat ps-stat-accent"><div className="ps-stat-value">{totalEnabled}</div><div className="ps-stat-label">Enabled</div></div>
-            </div>
-          </div>
-
-          {plansLoading ? (
-            <p className="as-terms-loading">Loading plans...</p>
-          ) : plans.length === 0 ? (
-            <div className="as-terms-empty"><IconGrid size={32} /><p>No plans found</p><span>Create plans in Pricing section first.</span></div>
-          ) : (
-            <div className="ps-grid">
-              {plans.map((plan, index) => {
-                const planId = plan._id || plan.id
-                const isSaving = planSaving[planId]
-                const flags = plan.feature_flags || {}
-                const enabledCount = Object.values(flags).filter(Boolean).length
-                const totalCount = AVAILABLE_FEATURES.length
-                const percent = Math.round((enabledCount / totalCount) * 100)
-                const accent = PLAN_ACCENTS[index % PLAN_ACCENTS.length]
-
-                return (
-                  <div key={planId} className="ps-card">
-                    <div className="ps-card-head">
-                      <div className="ps-plan-badge" style={{ background: `linear-gradient(135deg, ${accent} 0%, ${accent}cc 100%)`, boxShadow: `0 8px 20px -10px ${accent}cc` }}>{String(plan.name || 'P').charAt(0).toUpperCase()}</div>
-                      <div className="ps-plan-info">
-                        <div className="ps-plan-name">{plan.name}</div>
-                        <div className="ps-plan-price">₹{Number(plan.price).toLocaleString('en-IN')}</div>
+                  <div className="form-group">
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>New Password</label>
+                    <div className="stx-input-wrap">
+                      <input
+                        className="form-control"
+                        type={showNext ? 'text' : 'password'}
+                        value={pwdForm.next}
+                        onChange={(e) => setPwdForm({ ...pwdForm, next: e.target.value })}
+                        placeholder="At least 6 characters"
+                        style={interStyle}
+                      />
+                      <button
+                        type="button"
+                        className="stx-eye"
+                        onClick={() => setShowNext((v) => !v)}
+                        tabIndex={-1}
+                      >
+                        {showNext ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                      </button>
+                    </div>
+                    {pwdForm.next && (
+                      <div className="stx-meter">
+                        <div className="stx-meter-bars">
+                          {[1, 2, 3, 4].map((i) => (
+                            <span
+                              key={i}
+                              className="stx-meter-seg"
+                              style={{ background: i <= strength.level ? strength.color : '#e7e5e4' }}
+                            />
+                          ))}
+                        </div>
+                        <span className="stx-meter-txt" style={{ color: strength.color }}>
+                          {strength.label}
+                        </span>
                       </div>
-                      <div className="ps-plan-count" style={{ color: accent, background: `${accent}15`, borderColor: `${accent}33` }}>{enabledCount}/{totalCount}</div>
-                    </div>
+                    )}
+                  </div>
 
-                    <div className="ps-progress"><div className="ps-progress-fill" style={{ width: `${percent}%`, background: `linear-gradient(90deg, ${accent} 0%, ${accent}cc 100%)` }} /></div>
+                  <div className="form-group">
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Confirm New Password</label>
+                    <input
+                      className="form-control"
+                      type={showNext ? 'text' : 'password'}
+                      value={pwdForm.confirm}
+                      onChange={(e) => setPwdForm({ ...pwdForm, confirm: e.target.value })}
+                      placeholder="Re-enter new password"
+                      style={interStyle}
+                    />
+                    {pwdForm.confirm && pwdForm.next === pwdForm.confirm && (
+                      <div className="stx-feedback is-ok"><IconCheck size={12} /> Passwords match</div>
+                    )}
+                    {pwdForm.confirm && pwdForm.next !== pwdForm.confirm && (
+                      <div className="stx-feedback is-bad">Passwords do not match</div>
+                    )}
+                  </div>
 
-                    <div className="ps-features">
-                      {AVAILABLE_FEATURES.map((feat) => {
-                        const enabled = !!flags[feat.key]
-                        return (
-                          <button key={feat.key} type="button" className={`ps-feature ${enabled ? 'on' : ''}`} onClick={() => toggleFeature(planId, feat.key)} style={enabled ? { borderColor: `${accent}55`, background: `${accent}0a` } : {}}>
-                            <div className={`ps-feature-icon ${enabled ? 'on' : 'off'}`} style={enabled ? { background: `${accent}18`, color: accent } : {}}>{FEATURE_ICON_MAP[feat.icon] || <IconCheck />}</div>
-                            <div className="ps-feature-body">
-                              <div className="ps-feature-label">{feat.label}</div>
-                              <div className="ps-feature-desc">{feat.desc}</div>
-                            </div>
-                            <div className={`ps-checkbox ${enabled ? 'on' : ''}`} style={enabled ? { background: accent, borderColor: accent } : {}}>{enabled && <IconCheck size={11} />}</div>
-                          </button>
-                        )
-                      })}
-                    </div>
-
-                    <button type="button" className="ps-save" onClick={() => savePlanFeatures(plan)} disabled={isSaving} style={{ background: isSaving ? '#94a3b8' : `linear-gradient(135deg, ${accent} 0%, ${accent}cc 100%)`, boxShadow: isSaving ? 'none' : `0 10px 24px -10px ${accent}cc` }}>
-                      {isSaving ? ('Saving...') : (<><IconCheck size={14} /> Save Changes</>)}
+                  <div className="stx-footer-bar">
+                    <button
+                      type="button"
+                      className="stx-btn-ghost"
+                      onClick={() => setPwdForm({ current: '', next: '', confirm: '' })}
+                      disabled={savingPwd}
+                    >
+                      Clear
+                    </button>
+                    <button
+                      type="button"
+                      className="stx-btn-solid"
+                      onClick={savePassword}
+                      disabled={savingPwd}
+                    >
+                      {savingPwd ? 'Updating...' : 'Update Password'}
                     </button>
                   </div>
-                )
-              })}
+                </div>
+              </div>
             </div>
           )}
-        </div>
-      )}
 
+          {/* ================= BRANDING ================= */}
+          {tab === 'branding' && (
+            <div className="stx-stack">
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Site Logo</h2>
+                    <p className="stx-box-desc">Upload your brand logo. It will appear in the navbar.</p>
+                  </div>
+                  {site.logo_url && !uploadingLogo && (
+                    <button type="button" className="stx-btn-danger" onClick={removeLogo}>
+                      Remove Logo
+                    </button>
+                  )}
+                </div>
+
+                <div className="stx-brand-flex">
+                  <div className="stx-logo-frame">
+                    {site.logo_url ? (
+                      <img src={getFullUrl(site.logo_url)} alt="Logo" />
+                    ) : (
+                      <span className="stx-logo-glyph">🖼️</span>
+                    )}
+                  </div>
+                  <div className="stx-brand-upload">
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/jpg,image/svg+xml,image/webp"
+                      onChange={handleLogoUpload}
+                      disabled={uploadingLogo}
+                      style={{ fontSize: 13.5, ...interStyle, maxWidth: '100%' }}
+                    />
+                    <p className="stx-note">PNG, JPG, SVG, or WebP. Recommended 200×60px, max 5MB.</p>
+                    {uploadingLogo && <p className="stx-note">Uploading...</p>}
+                  </div>
+                </div>
+              </div>
+
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Site Name</h2>
+                    <p className="stx-box-desc">Shown in the navbar next to the logo</p>
+                  </div>
+                </div>
+                <input
+                  className="form-control"
+                  value={site.site_name}
+                  onChange={(e) => setSite({ ...site, site_name: e.target.value })}
+                  onBlur={async () => {
+                    try {
+                      await adminApi.updateSiteSettings({ site_name: site.site_name })
+                      notify.success('Site name saved')
+                    } catch {
+                      notify.error('Failed to save')
+                    }
+                  }}
+                  style={interStyle}
+                  placeholder="WebsiteBuilder"
+                />
+              </div>
+
+              <div className="stx-save-strip">
+                <button
+                  type="button"
+                  className="stx-btn-solid"
+                  onClick={saveBranding}
+                  disabled={savingBrand || uploadingLogo}
+                >
+                  <IconCheck size={14} />
+                  <span>{savingBrand ? 'Saving...' : 'Save'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ================= FRONTEND CONTENT ================= */}
+          {tab === 'frontend' && (
+            <div className="stx-stack">
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Hero Section</h2>
+                    <p className="stx-box-desc">Edit the main banner text on the homepage.</p>
+                  </div>
+                </div>
+                <div className="stx-form-col">
+                  <div className="form-group">
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Title</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.hero.title}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, hero: { ...frontendContent.hero, title: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Accent Text (Colored)</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.hero.accent}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, hero: { ...frontendContent.hero, accent: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Subtitle</label>
+                    <textarea
+                      className="form-control"
+                      rows={3}
+                      value={frontendContent.hero.subtitle}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, hero: { ...frontendContent.hero, subtitle: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">About Section</h2>
+                    <p className="stx-box-desc">Edit the text shown in the about section.</p>
+                  </div>
+                </div>
+                <div className="stx-form-col">
+                  <div className="form-group">
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Title</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.about.title}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, about: { ...frontendContent.about, title: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Accent Text (Colored)</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.about.accent}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, about: { ...frontendContent.about, accent: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Description</label>
+                    <textarea
+                      className="form-control"
+                      rows={4}
+                      value={frontendContent.about.description}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, about: { ...frontendContent.about, description: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Footer Section</h2>
+                    <p className="stx-box-desc">Edit the text shown in the footer.</p>
+                  </div>
+                </div>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Description</label>
+                  <textarea
+                    className="form-control"
+                    rows={2}
+                    value={frontendContent.footer.description}
+                    onChange={(e) => setFrontendContent({ ...frontendContent, footer: { ...frontendContent.footer, description: e.target.value } })}
+                    style={interStyle}
+                  />
+                </div>
+              </div>
+
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Contact Section</h2>
+                    <p className="stx-box-desc">Edit the contact details shown on the website.</p>
+                  </div>
+                </div>
+                <div className="stx-two-col">
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Email</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.contact.email}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, contact: { ...frontendContent.contact, email: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Phone</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.contact.phone}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, contact: { ...frontendContent.contact, phone: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Address</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.contact.address}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, contact: { ...frontendContent.contact, address: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Working Hours</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.contact.working_hours}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, contact: { ...frontendContent.contact, working_hours: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Social Media Links</h2>
+                    <p className="stx-box-desc">Edit the social media links shown on the website.</p>
+                  </div>
+                </div>
+                <div className="stx-two-col">
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Instagram URL</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.social.instagram}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, social: { ...frontendContent.social, instagram: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Twitter (X) URL</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.social.twitter}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, social: { ...frontendContent.social, twitter: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Facebook URL</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.social.facebook}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, social: { ...frontendContent.social, facebook: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>LinkedIn URL</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.social.linkedin}
+                      onChange={(e) => setFrontendContent({ ...frontendContent, social: { ...frontendContent.social, linkedin: e.target.value } })}
+                      style={interStyle}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="stx-save-strip">
+                <button
+                  type="button"
+                  className="stx-btn-solid"
+                  onClick={saveFrontendContent}
+                  disabled={savingFrontend}
+                >
+                  <IconCheck size={14} />
+                  <span>{savingFrontend ? 'Saving...' : 'Save Frontend Content'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ================= TERMS ================= */}
+          {tab === 'terms' && (
+            <div className="stx-stack">
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Terms &amp; Conditions</h2>
+                    <p className="stx-box-desc">Manage legal documents shown in the footer</p>
+                  </div>
+                  <button type="button" className="stx-btn-solid" onClick={openNewTerm}>
+                    <IconPlus size={14} />
+                    <span>Add Document</span>
+                  </button>
+                </div>
+
+                {termsLoading ? (
+                  <p className="stx-empty-txt">Loading...</p>
+                ) : terms.length === 0 ? (
+                  <div className="stx-empty-state">
+                    <IconFile size={30} />
+                    <p>No documents yet</p>
+                    <span>Click &ldquo;Add Document&rdquo; to create one.</span>
+                  </div>
+                ) : (
+                  <div className="stx-terms-stack">
+                    {terms.map((t) => (
+                      <div key={t.id} className="stx-term-card">
+                        <div className="stx-term-ico"><IconFile size={17} /></div>
+                        <div className="stx-term-info">
+                          <div className="stx-term-name">{t.title}</div>
+                          <div className="stx-term-path">/terms/<code>{t.slug}</code></div>
+                        </div>
+                        <div className="stx-term-btns">
+                          <button type="button" className="stx-btn-ghost" onClick={() => openEditTerm(t)}>
+                            Edit
+                          </button>
+                          <button type="button" className="stx-btn-danger" onClick={() => deleteTerm(t)}>
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <Modal
+                open={termModalOpen}
+                onClose={() => setTermModalOpen(false)}
+                title={editingTerm ? 'Edit Document' : 'New Document'}
+                footer={
+                  <>
+                    <button className="btn btn-outline" onClick={() => setTermModalOpen(false)} style={{ ...interStyle, fontWeight: 500 }}>
+                      Cancel
+                    </button>
+                    <button className="btn btn-primary" onClick={saveTerm} disabled={termSaving} style={{ ...interStyle, fontWeight: 500 }}>
+                      {termSaving ? 'Saving...' : 'Save Document'}
+                    </button>
+                  </>
+                }
+              >
+                <div className="form-group">
+                  <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Title <span className="req">*</span></label>
+                  <input
+                    className="form-control"
+                    value={termForm.title}
+                    onChange={(e) => {
+                      const title = e.target.value
+                      const autoSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+                      setTermForm({ ...termForm, title, slug: editingTerm ? termForm.slug : autoSlug })
+                    }}
+                    placeholder="e.g. Terms and Conditions"
+                    style={interStyle}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Slug (URL) <span className="req">*</span></label>
+                  <input
+                    className="form-control"
+                    value={termForm.slug}
+                    onChange={(e) => setTermForm({ ...termForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })}
+                    placeholder="terms-and-conditions"
+                    style={interStyle}
+                  />
+                  <div className="stx-slug-hint">URL: <code>/terms/{termForm.slug || 'slug'}</code></div>
+                </div>
+                <div className="form-group">
+                  <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Content</label>
+                  <RichEditor
+                    value={termForm.content}
+                    onChange={(html) => setTermForm({ ...termForm, content: html })}
+                    placeholder="Start writing your document..."
+                  />
+                </div>
+              </Modal>
+            </div>
+          )}
+
+          {/* ================= PLANS ================= */}
+          {tab === 'plans' && (
+            <div className="stx-stack">
+              <div className="stx-box">
+                <div className="stx-box-head" style={{ marginBottom: 14 }}>
+                  <div>
+                    <h2 className="stx-box-title">Plan Feature Control</h2>
+                    <p className="stx-box-desc">Enable or disable features for each plan. Changes apply immediately.</p>
+                  </div>
+                </div>
+                <div className="stx-summary-row">
+                  <div className="stx-sum-tile">
+                    <div className="stx-sum-val">{plans.length}</div>
+                    <div className="stx-sum-lbl">Plans</div>
+                  </div>
+                  <div className="stx-sum-tile">
+                    <div className="stx-sum-val">{AVAILABLE_FEATURES.length}</div>
+                    <div className="stx-sum-lbl">Features</div>
+                  </div>
+                  <div className="stx-sum-tile is-accent">
+                    <div className="stx-sum-val">{totalEnabled}</div>
+                    <div className="stx-sum-lbl">Enabled</div>
+                  </div>
+                </div>
+              </div>
+
+              {plansLoading ? (
+                <p className="stx-empty-txt">Loading plans...</p>
+              ) : plans.length === 0 ? (
+                <div className="stx-empty-state">
+                  <IconGrid size={30} />
+                  <p>No plans found</p>
+                  <span>Create plans in Pricing section first.</span>
+                </div>
+              ) : (
+                <div className="stx-plans-grid">
+                  {plans.map((plan, index) => {
+                    const planId = plan._id || plan.id
+                    const isSaving = planSaving[planId]
+                    const flags = plan.feature_flags || {}
+                    const enabledCount = Object.values(flags).filter(Boolean).length
+                    const totalCount = AVAILABLE_FEATURES.length
+                    const percent = Math.round((enabledCount / totalCount) * 100)
+                    const accent = PLAN_ACCENTS[index % PLAN_ACCENTS.length]
+
+                    return (
+                      <div key={planId} className="stx-plan-card">
+                        <div className="stx-plan-head">
+                          <div
+                            className="stx-plan-mark"
+                            style={{ background: accent }}
+                          >
+                            {String(plan.name || 'P').charAt(0).toUpperCase()}
+                          </div>
+                          <div className="stx-plan-titles">
+                            <div className="stx-plan-name">{plan.name}</div>
+                            <div className="stx-plan-price">₹{Number(plan.price).toLocaleString('en-IN')}</div>
+                          </div>
+                          <span
+                            className="stx-plan-pill"
+                            style={{ color: accent, background: `${accent}14`, borderColor: `${accent}36` }}
+                          >
+                            {enabledCount}/{totalCount}
+                          </span>
+                        </div>
+
+                        <div className="stx-prog">
+                          <div
+                            className="stx-prog-bar"
+                            style={{ width: `${percent}%`, background: accent }}
+                          />
+                        </div>
+
+                        <div className="stx-feat-list">
+                          {AVAILABLE_FEATURES.map((feat) => {
+                            const enabled = !!flags[feat.key]
+                            return (
+                              <button
+                                key={feat.key}
+                                type="button"
+                                className={`stx-feat-btn ${enabled ? 'is-on' : ''}`}
+                                onClick={() => toggleFeature(planId, feat.key)}
+                                style={enabled ? { borderColor: `${accent}66`, background: `${accent}0a` } : {}}
+                              >
+                                <span
+                                  className="stx-feat-ico"
+                                  style={enabled ? { background: `${accent}1c`, color: accent } : {}}
+                                >
+                                  {FEATURE_ICON_MAP[feat.icon] || <IconCheck />}
+                                </span>
+                                <span className="stx-feat-copy">
+                                  <span className="stx-feat-title">{feat.label}</span>
+                                  <span className="stx-feat-sub">{feat.desc}</span>
+                                </span>
+                                <span
+                                  className={`stx-check ${enabled ? 'is-on' : ''}`}
+                                  style={enabled ? { background: accent, borderColor: accent } : {}}
+                                >
+                                  {enabled && <IconCheck size={11} />}
+                                </span>
+                              </button>
+                            )
+                          })}
+                        </div>
+
+                        <button
+                          type="button"
+                          className="stx-plan-submit"
+                          onClick={() => savePlanFeatures(plan)}
+                          disabled={isSaving}
+                          style={{ background: isSaving ? '#a8a29e' : accent }}
+                        >
+                          {isSaving ? 'Saving...' : 'Save Changes'}
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* ============ STUDIO UI STYLES (NO BLACK BOX + MOBILE SAFE) ============ */}
       <style>{`
-        /* (Unga existing styles ellam adhe maari irukku, naan intha edathula repeat pannala) */
-        .as-root { max-width: 860px; }
-        .as-profile-banner { display: flex; align-items: center; gap: 16px; padding: 18px 20px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 14px; color: #fff; margin-bottom: 20px; box-shadow: 0 10px 24px -12px rgba(79, 70, 229, 0.5); }
-        .as-avatar { width: 56px; height: 56px; border-radius: 14px; background: rgba(255,255,255,0.18); backdrop-filter: blur(6px); border: 1.5px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; flex-shrink: 0; }
-        .as-profile-info { flex: 1; min-width: 0; }
-        .as-profile-name { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .as-profile-role { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
-        .as-role-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.2); padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
-        .as-profile-mobile { font-size: 12px; opacity: 0.85; }
-        .as-tabs { display: flex; gap: 6px; margin-bottom: 20px; padding: 5px; background: #f3f4f6; border-radius: 12px; width: fit-content; overflow-x: auto; max-width: 100%; }
-        .as-tab { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; font-size: 13.5px; font-weight: 600; color: #6b7280; background: transparent; border: none; border-radius: 9px; cursor: pointer; transition: all 0.15s ease; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
-        .as-tab:hover { color: #111827; }
-        .as-tab.is-active { background: #fff; color: #4f46e5; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-        .as-panel { display: flex; flex-direction: column; gap: 16px; }
-        .as-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 20px; }
-        .as-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid #f3f4f6; }
-        .as-card-title { font-size: 15px; font-weight: 700; color: #111827; letter-spacing: -0.01em; }
-        .as-card-sub { font-size: 12.5px; color: #6b7280; margin-top: 3px; font-weight: 400; }
-        .as-value-display { padding: 11px 14px; background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 10px; }
-        .as-value-text { font-size: 14px; font-weight: 600; color: #111827; }
-        .as-inline-form { display: flex; flex-direction: column; gap: 12px; }
-        .as-inline-actions { display: flex; gap: 8px; justify-content: flex-end; }
-        .as-pwd-wrap { position: relative; }
-        .as-pwd-wrap .form-control { padding-right: 44px; }
-        .as-pwd-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: #9ca3af; cursor: pointer; border-radius: 8px; transition: all 0.12s; }
-        .as-pwd-toggle:hover { color: #4f46e5; background: #eef2ff; }
-        .as-strength { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-        .as-strength-bars { display: flex; gap: 4px; flex: 1; }
-        .as-strength-bar { flex: 1; height: 4px; border-radius: 999px; transition: background 0.2s ease; }
-        .as-strength-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; flex-shrink: 0; }
-        .as-match, .as-mismatch { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; margin-top: 6px; }
-        .as-match { color: #10b981; }
-        .as-mismatch { color: #ef4444; }
-        .as-form { display: flex; flex-direction: column; gap: 16px; }
-        .as-form-actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 8px; border-top: 1px solid #f3f4f6; margin-top: 4px; }
-        .as-logo-preview { width: 120px; height: 120px; border-radius: 14px; background: #f8fafc; border: 2px dashed #e5e7eb; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-        .as-logo-preview img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
-        .as-logo-placeholder { font-size: 40px; color: #cbd5e1; }
-        .as-hint { font-size: 12px; color: #64748b; margin-top: 8px; line-height: 1.5; }
-        .as-terms-loading { padding: 30px 20px; text-align: center; color: #64748b; font-size: 13.5px; }
-        .as-terms-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 48px 20px; text-align: center; color: #94a3b8; }
-        .as-terms-empty svg { color: #cbd5e1; }
-        .as-terms-empty p { margin: 0; font-size: 15px; font-weight: 700; color: #475569; }
-        .as-terms-empty span { font-size: 13px; color: #94a3b8; }
-        .as-terms-list { display: flex; flex-direction: column; gap: 10px; }
-        .as-term-item { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fafbff; transition: all 0.2s ease; }
-        .as-term-item:hover { border-color: #c7d2fe; background: #fff; box-shadow: 0 4px 12px -4px rgba(79,70,229,0.1); }
-        .as-term-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); display: flex; align-items: center; justify-content: center; color: #4f46e5; flex-shrink: 0; }
-        .as-term-body { flex: 1; min-width: 0; }
-        .as-term-title { font-size: 14px; font-weight: 700; color: #111827; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .as-term-slug { font-size: 12px; color: #64748b; margin-top: 3px; font-weight: 500; }
-        .as-term-slug code { background: #f3f4f6; padding: 2px 6px; border-radius: 5px; font-family: 'SF Mono', Consolas, monospace; font-size: 11px; color: #4f46e5; }
-        .as-term-actions { display: flex; gap: 6px; flex-shrink: 0; }
-        .as-slug-preview { margin-top: 8px; font-size: 12px; color: #64748b; font-weight: 500; }
-        .as-slug-preview code { background: #eef2ff; color: #4f46e5; padding: 2px 8px; border-radius: 5px; font-family: 'SF Mono', Consolas, monospace; font-size: 12px; font-weight: 600; }
-        .ps-head-card { margin-bottom: 0; }
-        .ps-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #f3f4f6; }
-        .ps-stat { background: linear-gradient(135deg, #fafbff 0%, #f5f7ff 100%); border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 12px; text-align: center; transition: all 0.2s ease; }
-        .ps-stat:hover { border-color: #c7d2fe; transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(79,70,229,0.25); }
-        .ps-stat-accent { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-color: transparent; }
-        .ps-stat-accent .ps-stat-value, .ps-stat-accent .ps-stat-label { color: #fff; }
-        .ps-stat-accent:hover { box-shadow: 0 8px 22px -10px rgba(124,58,237,0.7); }
-        .ps-stat-value { font-size: 26px; font-weight: 800; color: #111827; letter-spacing: -0.03em; line-height: 1; margin-bottom: 6px; }
-        .ps-stat-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #6b7280; }
-        .ps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-        .ps-card { background: #fff; border: 1.5px solid #e5e7eb; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; transition: all 0.22s ease; }
-        .ps-card:hover { border-color: #c7d2fe; box-shadow: 0 14px 32px -18px rgba(79,70,229,0.3); transform: translateY(-2px); }
-        .ps-card-head { display: flex; align-items: center; gap: 12px; }
-        .ps-plan-badge { width: 44px; height: 44px; border-radius: 13px; color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .ps-plan-info { flex: 1; min-width: 0; }
-        .ps-plan-name { font-size: 15px; font-weight: 800; color: #111827; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ps-plan-price { font-size: 12.5px; color: #64748b; font-weight: 600; margin-top: 2px; }
-        .ps-plan-count { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; border: 1px solid; flex-shrink: 0; letter-spacing: 0.02em; }
-        .ps-progress { height: 5px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
-        .ps-progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
-        .ps-features { display: flex; flex-direction: column; gap: 7px; flex: 1; }
-        .ps-feature { display: flex; align-items: center; gap: 11px; padding: 10px 11px; border: 1.5px solid #e5e7eb; border-radius: 11px; background: #fafbfc; cursor: pointer; transition: all 0.18s ease; font-family: inherit; text-align: left; width: 100%; }
-        .ps-feature:hover { background: #f8fafc; border-color: #cbd5e1; }
-        .ps-feature.on { background: #fff; }
-        .ps-feature-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.18s ease; }
-        .ps-feature-icon.off { background: #f1f5f9; color: #94a3b8; }
-        .ps-feature-body { flex: 1; min-width: 0; }
-        .ps-feature-label { font-size: 12.5px; font-weight: 700; color: #111827; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ps-feature-desc { font-size: 11px; color: #6b7280; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ps-checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #cbd5e1; background: #fff; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; transition: all 0.18s ease; }
-        .ps-save { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; color: #fff; font-size: 13px; font-weight: 700; border: none; border-radius: 11px; cursor: pointer; transition: all 0.2s ease; font-family: inherit; margin-top: auto; letter-spacing: -0.01em; }
-        .ps-save:hover:not(:disabled) { transform: translateY(-1px); }
-        .ps-save:active:not(:disabled) { transform: translateY(0); }
-        .ps-save:disabled { cursor: not-allowed; }
-        @media (max-width: 1024px) { .ps-grid { grid-template-columns: 1fr 1fr; gap: 14px; } }
-        @media (max-width: 768px) { .ps-grid { grid-template-columns: 1fr; gap: 14px; } .ps-feature-desc { white-space: normal; } }
+        .stx-root {
+          max-width: 1120px;
+          width: 100%;
+          box-sizing: border-box;
+          margin: 0 auto;
+          padding: 4px 0 36px;
+          color: #1e293b;
+        }
+        .stx-root *, .stx-root *::before, .stx-root *::after {
+          box-sizing: border-box;
+        }
+
+        .stx-header {
+          margin-bottom: 18px;
+          padding-bottom: 14px;
+          border-bottom: 1px solid #e2e8f0;
+        }
+        .stx-eyebrow {
+          display: inline-block;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: 0.08em;
+          color: #4f46e5;
+          background: #eef2ff;
+          padding: 2px 8px;
+          border-radius: 5px;
+          margin-bottom: 6px;
+        }
+        .stx-title {
+          font-size: 22px;
+          color: #0f172a;
+          margin: 0 0 3px;
+        }
+        .stx-sub {
+          font-size: 13px;
+          color: #64748b;
+          margin: 0;
+        }
+
+        /* Split Layout */
+        .stx-shell {
+          display: grid;
+          grid-template-columns: 248px minmax(0, 1fr);
+          gap: 20px;
+          align-items: start;
+          width: 100%;
+        }
+
+        /* Left Rail */
+        .stx-rail {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          position: sticky;
+          top: 16px;
+          min-width: 0;
+        }
+
+        /* Soft Indigo Profile Strip (replaced black box) */
+        .stx-id-card {
+          background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%);
+          color: #0f172a;
+          border-radius: 14px;
+          padding: 13px 14px;
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          border: 1px solid #c7d2fe;
+          min-width: 0;
+        }
+        .stx-avatar {
+          width: 40px;
+          height: 40px;
+          border-radius: 11px;
+          background: linear-gradient(135deg, #4f46e5, #7c3aed);
+          color: #ffffff;
+          font-size: 16px;
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .stx-id-body { min-width: 0; flex: 1; }
+        .stx-id-name {
+          font-size: 14px;
+          font-weight: 600;
+          color: #0f172a;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .stx-id-meta {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 3px;
+          flex-wrap: wrap;
+        }
+        .stx-role-tag {
+          font-size: 10px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          background: #ffffff;
+          border: 1px solid #c7d2fe;
+          color: #4f46e5;
+          padding: 1px 7px;
+          border-radius: 999px;
+        }
+        .stx-phone {
+          font-size: 11px;
+          color: #64748b;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .stx-nav {
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          padding: 6px;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          max-width: 100%;
+        }
+        .stx-nav-item {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          width: 100%;
+          padding: 9px 11px;
+          border-radius: 10px;
+          border: 1px solid transparent;
+          background: transparent;
+          color: #475569;
+          cursor: pointer;
+          text-align: left;
+          font-family: inherit;
+          transition: all 0.15s ease;
+        }
+        .stx-nav-item:hover {
+          background: #ffffff;
+          color: #0f172a;
+        }
+        .stx-nav-item.is-active {
+          background: #ffffff;
+          border-color: #c7d2fe;
+          color: #4f46e5;
+          box-shadow: 0 2px 6px rgba(79, 70, 229, 0.07);
+        }
+        .stx-nav-ico {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          background: #f1f5f9;
+          color: #64748b;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .stx-nav-item.is-active .stx-nav-ico {
+          background: #eef2ff;
+          color: #4f46e5;
+        }
+        .stx-nav-txt {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+        }
+        .stx-nav-label {
+          font-size: 13px;
+          font-weight: 600;
+          line-height: 1.25;
+        }
+        .stx-nav-note {
+          font-size: 11px;
+          color: #94a3b8;
+          margin-top: 1px;
+        }
+
+        /* Right Canvas */
+        .stx-canvas { min-width: 0; width: 100%; }
+        .stx-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        .stx-box {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          padding: 18px 20px;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+          min-width: 0;
+        }
+        .stx-box-head {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 12px;
+          padding-bottom: 12px;
+          margin-bottom: 14px;
+          border-bottom: 1px solid #f1f5f9;
+          flex-wrap: wrap;
+        }
+        .stx-box-title {
+          font-size: 15px;
+          font-weight: 600;
+          color: #0f172a;
+          margin: 0;
+        }
+        .stx-box-desc {
+          font-size: 12.5px;
+          color: #64748b;
+          margin: 2px 0 0;
+        }
+
+        /* Buttons */
+        .stx-btn-solid {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          height: 36px;
+          padding: 0 15px;
+          border-radius: 9px;
+          border: none;
+          background: #4f46e5;
+          color: #ffffff;
+          font-size: 12.5px;
+          font-weight: 500;
+          font-family: inherit;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: background 0.15s ease;
+        }
+        .stx-btn-solid:hover:not(:disabled) { background: #4338ca; }
+        .stx-btn-solid:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .stx-btn-ghost {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          height: 34px;
+          padding: 0 13px;
+          border-radius: 9px;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
+          color: #334155;
+          font-size: 12.5px;
+          font-weight: 500;
+          font-family: inherit;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: all 0.14s ease;
+        }
+        .stx-btn-ghost:hover:not(:disabled) {
+          background: #f8fafc;
+          border-color: #cbd5e1;
+          color: #0f172a;
+        }
+
+        .stx-btn-danger {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          height: 32px;
+          padding: 0 12px;
+          border-radius: 8px;
+          border: 1px solid #fecaca;
+          background: #fef2f2;
+          color: #dc2626;
+          font-size: 12px;
+          font-weight: 500;
+          font-family: inherit;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        .stx-btn-danger:hover { background: #fee2e2; }
+
+        /* Security */
+        .stx-pill-field {
+          padding: 10px 14px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
+          font-size: 13.5px;
+          font-weight: 600;
+          color: #0f172a;
+        }
+        .stx-inline-box { display: flex; flex-direction: column; gap: 10px; }
+        .stx-row-end { display: flex; justify-content: flex-end; gap: 8px; }
+        .stx-form-col { display: flex; flex-direction: column; gap: 14px; }
+        .stx-input-wrap { position: relative; }
+        .stx-input-wrap .form-control { padding-right: 40px; }
+        .stx-eye {
+          position: absolute;
+          right: 8px;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 30px;
+          height: 30px;
+          border: none;
+          background: transparent;
+          color: #64748b;
+          border-radius: 7px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+        .stx-eye:hover { background: #f1f5f9; color: #0f172a; }
+        .stx-meter { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .stx-meter-bars { display: flex; gap: 4px; flex: 1; }
+        .stx-meter-seg { flex: 1; height: 4px; border-radius: 999px; transition: background 0.2s ease; }
+        .stx-meter-txt { font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .stx-feedback { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; margin-top: 6px; }
+        .stx-feedback.is-ok { color: #059669; }
+        .stx-feedback.is-bad { color: #dc2626; }
+        .stx-footer-bar {
+          display: flex;
+          justify-content: flex-end;
+          gap: 8px;
+          padding-top: 10px;
+          border-top: 1px solid #f1f5f9;
+        }
+
+        /* Branding */
+        .stx-brand-flex { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .stx-logo-frame {
+          width: 104px;
+          height: 104px;
+          border-radius: 14px;
+          background: #f8fafc;
+          border: 1.5px dashed #cbd5e1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        .stx-logo-frame img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+        .stx-logo-glyph { font-size: 34px; opacity: 0.6; }
+        .stx-brand-upload { flex: 1; min-width: 0; }
+        .stx-note { font-size: 12px; color: #64748b; margin: 7px 0 0; line-height: 1.5; }
+        .stx-save-strip {
+          display: flex;
+          justify-content: flex-end;
+          padding: 12px 16px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 12px;
+        }
+
+        /* Frontend */
+        .stx-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        /* Terms */
+        .stx-empty-txt { padding: 24px; text-align: center; color: #64748b; font-size: 13px; margin: 0; }
+        .stx-empty-state {
+          padding: 36px 16px;
+          text-align: center;
+          color: #94a3b8;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          background: #f8fafc;
+          border: 1px dashed #cbd5e1;
+          border-radius: 12px;
+        }
+        .stx-empty-state p { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: #334155; }
+        .stx-empty-state span { font-size: 12.5px; color: #64748b; }
+        .stx-terms-stack { display: flex; flex-direction: column; gap: 10px; }
+        .stx-term-card {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 13px 14px;
+          border: 1px solid #e2e8f0;
+          border-radius: 11px;
+          background: #f8fafc;
+        }
+        .stx-term-ico {
+          width: 36px;
+          height: 36px;
+          border-radius: 9px;
+          background: #eef2ff;
+          color: #4f46e5;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .stx-term-info { flex: 1; min-width: 0; }
+        .stx-term-name { font-size: 13.5px; font-weight: 600; color: #0f172a; }
+        .stx-term-path { font-size: 12px; color: #64748b; margin-top: 2px; word-break: break-all; }
+        .stx-term-path code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 11px;
+          color: #4f46e5;
+          background: #eef2ff;
+          padding: 1px 6px;
+          border-radius: 4px;
+        }
+        .stx-term-btns { display: inline-flex; gap: 6px; flex-shrink: 0; }
+        .stx-slug-hint { font-size: 12px; color: #64748b; margin-top: 6px; }
+        .stx-slug-hint code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          color: #4f46e5;
+          background: #eef2ff;
+          padding: 2px 7px;
+          border-radius: 5px;
+        }
+
+        /* Plans */
+        .stx-summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stx-sum-tile {
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 11px;
+          padding: 12px 8px;
+          text-align: center;
+        }
+        .stx-sum-tile.is-accent {
+          background: #eef2ff;
+          border-color: #c7d2fe;
+        }
+        .stx-sum-val { font-size: 20px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+        .stx-sum-tile.is-accent .stx-sum-val { color: #4f46e5; }
+        .stx-sum-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin-top: 3px; }
+
+        .stx-plans-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .stx-plan-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          padding: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .stx-plan-head { display: flex; align-items: center; gap: 10px; }
+        .stx-plan-mark {
+          width: 38px;
+          height: 38px;
+          border-radius: 10px;
+          color: #ffffff;
+          font-size: 15px;
+          font-weight: 700;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .stx-plan-titles { flex: 1; min-width: 0; }
+        .stx-plan-name { font-size: 14px; font-weight: 600; color: #0f172a; }
+        .stx-plan-price { font-size: 12px; color: #64748b; font-variant-numeric: tabular-nums; margin-top: 1px; }
+        .stx-plan-pill {
+          font-size: 11px;
+          font-weight: 700;
+          padding: 3px 9px;
+          border-radius: 999px;
+          border: 1px solid;
+          font-variant-numeric: tabular-nums;
+        }
+        .stx-prog { height: 5px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+        .stx-prog-bar { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+        .stx-feat-list { display: flex; flex-direction: column; gap: 7px; flex: 1; }
+        .stx-feat-btn {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          width: 100%;
+          padding: 9px 11px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
+          cursor: pointer;
+          text-align: left;
+          font-family: inherit;
+          transition: all 0.14s ease;
+        }
+        .stx-feat-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .stx-feat-ico {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          background: #e2e8f0;
+          color: #475569;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .stx-feat-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .stx-feat-title { font-size: 12.5px; font-weight: 600; color: #0f172a; }
+        .stx-feat-sub { font-size: 11px; color: #64748b; }
+        .stx-check {
+          width: 20px;
+          height: 20px;
+          border-radius: 6px;
+          border: 1.5px solid #cbd5e1;
+          background: #ffffff;
+          color: #ffffff;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .stx-plan-submit {
+          width: 100%;
+          padding: 10px;
+          border: none;
+          border-radius: 9px;
+          color: #ffffff;
+          font-size: 12.5px;
+          font-weight: 600;
+          font-family: inherit;
+          cursor: pointer;
+          margin-top: auto;
+          transition: opacity 0.15s ease;
+        }
+        .stx-plan-submit:hover:not(:disabled) { opacity: 0.92; }
+        .stx-plan-submit:disabled { cursor: not-allowed; }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+          .stx-shell { grid-template-columns: 1fr; gap: 14px; }
+          .stx-rail { position: static; }
+          .stx-nav {
+            flex-direction: row;
+            overflow-x: auto;
+            padding: 5px;
+            -webkit-overflow-scrolling: touch;
+          }
+          .stx-nav-item { width: auto; flex-shrink: 0; padding: 7px 11px; }
+          .stx-nav-note { display: none; }
+          .stx-two-col,
+          .stx-plans-grid { grid-template-columns: 1fr; }
+        }
         @media (max-width: 640px) {
-          .as-profile-banner { padding: 16px; gap: 14px; }
-          .as-avatar { width: 48px; height: 48px; font-size: 19px; border-radius: 12px; }
-          .as-profile-name { font-size: 16px; }
-          .as-tabs { width: 100%; justify-content: flex-start; }
-          .as-tab { padding: 9px 12px; font-size: 13px; }
-          .as-card { padding: 16px; }
-          .as-inline-actions { flex-direction: column-reverse; }
-          .as-inline-actions .btn { width: 100%; }
-          .as-form-actions { flex-direction: column-reverse; }
-          .as-form-actions .btn { width: 100%; }
-          .as-logo-preview { width: 100px; height: 100px; }
-          .as-term-item { flex-wrap: wrap; gap: 12px; padding: 14px 12px; }
-          .as-term-icon { width: 36px; height: 36px; border-radius: 9px; }
-          .as-term-icon svg { width: 16px; height: 16px; }
-          .as-term-title { font-size: 13.5px; }
-          .as-term-slug { font-size: 11.5px; }
-          .as-term-actions { width: 100%; justify-content: stretch; }
-          .as-term-actions .btn { flex: 1; justify-content: center; }
-          .ps-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 14px; }
-          .ps-stat { padding: 12px 8px; border-radius: 10px; }
-          .ps-stat-value { font-size: 20px; margin-bottom: 4px; }
-          .ps-stat-label { font-size: 9.5px; letter-spacing: 0.08em; }
-          .ps-card { padding: 14px; border-radius: 14px; }
-          .ps-card-head { gap: 10px; }
-          .ps-plan-badge { width: 38px; height: 38px; font-size: 15px; border-radius: 11px; }
-          .ps-plan-name { font-size: 14px; }
-          .ps-plan-price { font-size: 12px; }
-          .ps-plan-count { font-size: 10.5px; padding: 4px 8px; }
-          .ps-feature { padding: 9px 10px; gap: 10px; }
-          .ps-feature-icon { width: 28px; height: 28px; border-radius: 7px; }
-          .ps-feature-label { font-size: 12px; }
-          .ps-feature-desc { font-size: 10.5px; }
-          .ps-checkbox { width: 20px; height: 20px; border-radius: 5px; }
-          .ps-save { padding: 11px; font-size: 12.5px; }
-        }
-        @media (max-width: 380px) {
-          .as-card { padding: 14px; }
-          .as-profile-name { font-size: 15px; }
-          .ps-stats { gap: 6px; }
-          .ps-stat-value { font-size: 18px; }
-          .ps-stat-label { font-size: 9px; }
-          .ps-feature-desc { display: none; }
-          .ps-plan-badge { width: 34px; height: 34px; font-size: 13px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .ps-card, .ps-stat, .ps-feature, .ps-save, .ps-progress-fill { transition: none !important; transform: none !important; }
+          .stx-box { padding: 14px; border-radius: 12px; }
+          .stx-title { font-size: 19px; }
+          .stx-id-card { padding: 11px 12px; border-radius: 12px; }
+          .stx-avatar { width: 36px; height: 36px; font-size: 14px; border-radius: 9px; }
+          .stx-term-card { flex-wrap: wrap; padding: 12px; }
+          .stx-term-btns { width: 100%; }
+          .stx-term-btns button { flex: 1; }
+          .stx-row-end,
+          .stx-footer-bar { flex-direction: column-reverse; }
+          .stx-row-end button,
+          .stx-footer-bar button,
+          .stx-save-strip button { width: 100%; }
         }
       `}</style>
     </div>
