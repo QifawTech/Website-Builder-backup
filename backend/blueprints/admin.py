@@ -14,13 +14,38 @@ from services.payment_service import list_payments
 admin_bp = Blueprint("admin", __name__)
 
 
+def _parse_pagination(default_limit=50, max_limit=200):
+    try:
+        limit = int(request.args.get("limit", default_limit))
+    except (TypeError, ValueError):
+        limit = default_limit
+    limit = max(1, min(limit, max_limit))
+
+    skip_raw = request.args.get("skip")
+    if skip_raw is not None:
+        try:
+            skip = max(0, int(skip_raw))
+        except (TypeError, ValueError):
+            skip = 0
+        page = (skip // limit) + 1
+    else:
+        try:
+            page = max(1, int(request.args.get("page", 1)))
+        except (TypeError, ValueError):
+            page = 1
+        skip = (page - 1) * limit
+
+    return page, limit, skip
+
+
 # -------- Dashboard --------
 
 @admin_bp.route("/dashboard", methods=["GET"])
 @token_required
 @admin_required
 def dashboard():
-    return success({"stats": dashboard_stats()})
+    force_refresh = str(request.args.get("refresh", "")).lower() in ("1", "true", "yes")
+    return success({"stats": dashboard_stats(force_refresh=force_refresh)})
 
 
 # -------- Users --------
@@ -31,7 +56,18 @@ def dashboard():
 def users():
     search = request.args.get("search")
     category_id = request.args.get("category_id")
-    return success({"users": list_users(search=search, category_id=category_id)})
+    page, limit, skip = _parse_pagination(default_limit=50, max_limit=200)
+
+    items = list_users(search=search, category_id=category_id, limit=limit, skip=skip)
+    return success({
+        "users": items,
+        "pagination": {
+            "page": page,
+            "limit": limit,
+            "skip": skip,
+            "count": len(items),
+        },
+    })
 
 
 @admin_bp.route("/users/<user_id>/activate", methods=["PUT"])
@@ -91,7 +127,17 @@ def delete_user(user_id):
 @token_required
 @admin_required
 def websites():
-    return success({"websites": list_all_websites()})
+    page, limit, skip = _parse_pagination(default_limit=100, max_limit=500)
+    items = list_all_websites(limit=limit, skip=skip)
+    return success({
+        "websites": items,
+        "pagination": {
+            "page": page,
+            "limit": limit,
+            "skip": skip,
+            "count": len(items),
+        },
+    })
 
 
 # -------- Payments --------
@@ -101,10 +147,23 @@ def websites():
 @admin_required
 def payments():
     status = request.args.get("status")
+    page, limit, skip = _parse_pagination(default_limit=100, max_limit=500)
+
     all_payments = list_payments(user_id=None)
     if status:
         all_payments = [p for p in all_payments if p.get("status") == status]
-    return success({"payments": serialize_doc(all_payments)})
+
+    sliced = all_payments[skip:skip + limit]
+    return success({
+        "payments": serialize_doc(sliced),
+        "pagination": {
+            "page": page,
+            "limit": limit,
+            "skip": skip,
+            "total": len(all_payments),
+            "count": len(sliced),
+        },
+    })
 
 
 # -------- Logs --------
@@ -113,10 +172,15 @@ def payments():
 @token_required
 @admin_required
 def logs():
-    limit = int(request.args.get("limit", 100))
+    try:
+        limit = int(request.args.get("limit", 100))
+    except (TypeError, ValueError):
+        limit = 100
+    limit = max(1, min(limit, 500))
     return success({"logs": serialize_doc(list_logs(limit=limit))})
 
-    # -------- Profile: update username --------
+
+# -------- Profile: update username --------
 
 @admin_bp.route("/profile", methods=["PUT"])
 @token_required

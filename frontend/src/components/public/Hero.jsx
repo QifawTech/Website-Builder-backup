@@ -103,7 +103,6 @@ export default function Hero() {
               </svg>
             </Link>
             <a href="#pricing" className="hero-btn hero-btn-ghost">
-              
               <span> Click to Check Plans</span>
             </a>
           </div>
@@ -115,9 +114,9 @@ export default function Hero() {
                   <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
                 </svg>
               </span>
-              <div>
-                <div style={{ fontWeight: 600, color: '#0f172a' }}>Easy to Customize</div>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>Make it yours, instantly</div>
+              <div className="hero-feature-copy">
+                <div className="hero-feature-title">Easy to Customize</div>
+                <div className="hero-feature-sub">Make it yours, instantly</div>
               </div>
             </div>
 
@@ -128,9 +127,9 @@ export default function Hero() {
                   <line x1="12" y1="18" x2="12.01" y2="18" />
                 </svg>
               </span>
-              <div>
-                <div style={{ fontWeight: 600, color: '#0f172a' }}>Mobile Ready</div>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>Looks great on all devices</div>
+              <div className="hero-feature-copy">
+                <div className="hero-feature-title">Mobile Ready</div>
+                <div className="hero-feature-sub">Looks great on all devices</div>
               </div>
             </div>
 
@@ -142,9 +141,9 @@ export default function Hero() {
                   <line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
               </span>
-              <div>
-                <div style={{ fontWeight: 600, color: '#0f172a' }}>Publish with Ease</div>
-                <div style={{ fontSize: '12px', color: '#64748b' }}>Go live in minutes</div>
+              <div className="hero-feature-copy">
+                <div className="hero-feature-title">Publish with Ease</div>
+                <div className="hero-feature-sub">Go live in minutes</div>
               </div>
             </div>
           </div>
@@ -171,7 +170,7 @@ export default function Hero() {
           overflow: hidden;
           isolation: isolate;
           background-color: #ffffff;
-          padding-top: 40px; /* ✅ Konjam mela thookki */
+          padding-top: 40px;
         }
 
         .hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -222,15 +221,14 @@ export default function Hero() {
         }
         .fade-in { opacity: 1; transform: translateY(0); }
 
-        /* ✅ Single Line Cursor */
         .cursor {
-          display: inline-block; 
-          width: 2px; 
-          height: 0.75em; 
+          display: inline-block;
+          width: 2px;
+          height: 0.75em;
           background-color: #6366f1;
-          margin-left: 6px; 
+          margin-left: 6px;
           vertical-align: text-bottom;
-          animation: blink 1s step-end infinite; 
+          animation: blink 1s step-end infinite;
         }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
@@ -253,11 +251,19 @@ export default function Hero() {
         .hero-btn-ghost { background: #ffffff; color: #4f46e5; border: 1.5px solid #e0e7ff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
         .hero-btn-ghost:hover { background: #f8fafc; border-color: #c7d2fe; transform: translateY(-2px); }
 
-        .hero-features { display: flex; gap: 32px; flex-wrap: wrap; }
-        .hero-feature { display: flex; align-items: center; gap: 14px; }
+        .hero-features {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 20px;
+          align-items: center;
+        }
+        .hero-feature { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .hero-feature-copy { min-width: 0; }
+        .hero-feature-title { font-weight: 600; color: #0f172a; line-height: 1.3; font-size: 14px; }
+        .hero-feature-sub { font-size: 12px; color: #64748b; line-height: 1.4; margin-top: 2px; }
         .hero-feature-icon {
           display: inline-flex; align-items: center; justify-content: center;
-          width: 44px; height: 44px; border-radius: 12px;
+          width: 42px; height: 42px; border-radius: 12px;
           flex-shrink: 0; border: 1px solid transparent;
         }
 
@@ -296,27 +302,45 @@ export default function Hero() {
           .hero-badge { margin-left: auto; margin-right: auto; }
           .hero-desc { margin-left: auto; margin-right: auto; }
           .hero-actions { justify-content: center; }
-          .hero-features { justify-content: center; }
+          .hero-features { max-width: 780px; margin: 0 auto; text-align: left; }
           .hero-image-wrapper { margin: 0 auto; max-width: 600px; }
           .hero-title { font-size: 60px; min-height: auto; }
         }
 
         @media (max-width: 640px) {
-          .hero { padding: 60px 0; }
-          .hero-container { padding: 0 20px; }
+          .hero { min-height: auto; padding: 84px 0 56px; align-items: flex-start; }
+          .hero-container { padding: 0 20px; gap: 36px; }
 
-          .hero-badge { font-size: 10px; padding: 6px 14px; margin-bottom: 24px; }
-          .hero-badge-text { gap: 6px; }
+          .hero-badge {
+            font-size: 10px;
+            padding: 7px 14px;
+            margin-bottom: 20px;
+            max-width: 100%;
+          }
+          .hero-badge-text { gap: 6px; flex-wrap: wrap; justify-content: center; white-space: normal; }
           .hero-badge-dot { width: 3px; height: 3px; }
 
-          .hero-title { font-size: 44px; line-height: 1.1; margin-bottom: 20px; }
-          .hero-desc { font-size: 16px; margin-bottom: 32px; }
+          .hero-title { font-size: 42px; line-height: 1.08; margin-bottom: 16px; min-height: auto; }
+          .hero-desc { font-size: 16px; line-height: 1.55; margin-bottom: 28px; max-width: 100%; }
 
-          .hero-actions { flex-direction: column; width: 100%; margin-bottom: 40px; gap: 12px; }
-          .hero-btn { width: 100%; justify-content: center; padding: 16px 24px; }
+          .hero-actions { flex-direction: column; width: 100%; margin-bottom: 32px; gap: 12px; }
+          .hero-btn { width: 100%; justify-content: center; padding: 14px 20px; font-size: 15px; }
 
-          .hero-features { gap: 20px; flex-direction: column; align-items: flex-start; }
-          .hero-feature { text-align: left; }
+          .hero-features {
+            grid-template-columns: 1fr;
+            gap: 14px;
+            width: 100%;
+            max-width: 340px;
+            margin: 0 auto;
+          }
+          .hero-feature {
+            text-align: left;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #eef2ff;
+          }
 
           .hero-image-wrapper { max-width: 100%; }
         }
