@@ -16,6 +16,22 @@ const getFullUrl = (url) => {
   return `${base}${url}`
 }
 
+const DEFAULT_FRONTEND_CONTENT = {
+  banner: {
+    enabled: false,
+    title: '',
+    subtitle: '',
+    image_url: '',
+    button_text: '',
+    button_link: '',
+  },
+  hero: { title: '', accent: '', subtitle: '' },
+  about: { title: '', accent: '', description: '' },
+  footer: { description: '' },
+  contact: { email: '', address: '', phone: '', working_hours: '' },
+  social: { instagram: '', twitter: '', facebook: '', linkedin: '' },
+}
+
 /* ============ INTER FONT ============ */
 const interStyle = {
   fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -48,12 +64,6 @@ const AVAILABLE_FEATURES = [
 const PLAN_ACCENTS = ['#4f46e5', '#7c3aed', '#f59e0b', '#06b6d4', '#10b981', '#ef4444']
 
 /* ============ ICONS ============ */
-const IconUser = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
-)
 const IconLock = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
@@ -137,7 +147,6 @@ export default function AdminSettings() {
   const { user } = useAuth()
   const notify = useNotify()
 
-  /* Default tab ah 'security' ah maathiten */
   const [tab, setTab] = useState('security')
 
   /* Username */
@@ -169,14 +178,9 @@ export default function AdminSettings() {
   const [plansLoading, setPlansLoading] = useState(false)
   const [planSaving, setPlanSaving] = useState({})
 
-  /* ✅ Frontend Content */
-  const [frontendContent, setFrontendContent] = useState({
-    hero: { title: '', accent: '', subtitle: '' },
-    about: { title: '', accent: '', description: '' },
-    footer: { description: '' },
-    contact: { email: '', address: '', phone: '', working_hours: '' },
-    social: { instagram: '', twitter: '', facebook: '', linkedin: '' }
-  })
+  /* Frontend Content (including Popup Banner) */
+  const [frontendContent, setFrontendContent] = useState(DEFAULT_FRONTEND_CONTENT)
+  const [uploadingBanner, setUploadingBanner] = useState(false)
   const [savingFrontend, setSavingFrontend] = useState(false)
 
   const initials = (user?.username || 'A').charAt(0).toUpperCase()
@@ -184,8 +188,8 @@ export default function AdminSettings() {
   useEffect(() => {
     adminApi
       .getSiteSettings()
-      .then((res) => setSite(res.data?.data || site))
-      .catch(() => { })
+      .then((res) => setSite((prev) => ({ ...prev, ...(res.data?.data || {}) })))
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -203,11 +207,47 @@ export default function AdminSettings() {
   const loadFrontendContent = async () => {
     try {
       const res = await axiosClient.get('/settings/frontend')
-      if (res.data?.data?.content) {
-        setFrontendContent(res.data.data.content)
+      const incoming = res.data?.data?.content
+      if (incoming && typeof incoming === 'object') {
+        setFrontendContent({
+          banner: { ...DEFAULT_FRONTEND_CONTENT.banner, ...(incoming.banner || {}) },
+          hero: { ...DEFAULT_FRONTEND_CONTENT.hero, ...(incoming.hero || {}) },
+          about: { ...DEFAULT_FRONTEND_CONTENT.about, ...(incoming.about || {}) },
+          footer: { ...DEFAULT_FRONTEND_CONTENT.footer, ...(incoming.footer || {}) },
+          contact: { ...DEFAULT_FRONTEND_CONTENT.contact, ...(incoming.contact || {}) },
+          social: { ...DEFAULT_FRONTEND_CONTENT.social, ...(incoming.social || {}) },
+        })
       }
     } catch (e) {
       console.warn('Failed to load frontend content:', e)
+    }
+  }
+
+  const handleBannerUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    if (file.size > 5 * 1024 * 1024) {
+      return notify.error('Banner image must be less than 5MB')
+    }
+
+    setUploadingBanner(true)
+    try {
+      const uploadRes = await uploadApi.uploadImage(file)
+      const data = uploadRes.data?.data || uploadRes.data || {}
+      const bannerUrl = data.url || data.path || data.file_url || data.image_url
+      if (!bannerUrl) throw new Error('Upload failed — no URL returned')
+
+      setFrontendContent((prev) => ({
+        ...prev,
+        banner: { ...prev.banner, image_url: bannerUrl },
+      }))
+      notify.success('Banner image uploaded! Click Save Frontend Content.')
+    } catch (err) {
+      notify.error(err?.response?.data?.message || err?.message || 'Banner upload failed')
+    } finally {
+      setUploadingBanner(false)
+      e.target.value = ''
     }
   }
 
@@ -215,9 +255,9 @@ export default function AdminSettings() {
     setSavingFrontend(true)
     try {
       await axiosClient.put('/settings/frontend', { content: frontendContent })
-      notify.success('Frontend content saved!')
+      notify.success('Frontend content & banner saved!')
     } catch (e) {
-      notify.error('Failed to save frontend content')
+      notify.error(e?.response?.data?.message || 'Failed to save frontend content')
     } finally {
       setSavingFrontend(false)
     }
@@ -450,14 +490,13 @@ export default function AdminSettings() {
   const TAB_META = [
     { id: 'security', label: 'Security', note: 'Credentials & access', Icon: IconLock },
     { id: 'branding', label: 'Branding', note: 'Logo & brand title', Icon: IconImage },
-    { id: 'frontend', label: 'Frontend', note: 'Homepage sections', Icon: IconLayout },
+    { id: 'frontend', label: 'Frontend', note: 'Popup banner & sections', Icon: IconLayout },
     { id: 'terms', label: 'Terms', note: 'Legal policies', Icon: IconFile },
     { id: 'plans', label: 'Plans', note: 'Feature toggles', Icon: IconGrid },
   ]
 
   return (
     <div className="stx-root" style={interStyle}>
-      {/* Top Studio Header */}
       <div className="stx-header">
         <div>
           <span className="stx-eyebrow">SYSTEM PREFERENCES</span>
@@ -466,10 +505,8 @@ export default function AdminSettings() {
         </div>
       </div>
 
-      {/* Split Workspace: Left Nav Rail + Right Content Canvas */}
       <div className="stx-shell">
         <aside className="stx-rail">
-          {/* Soft Indigo Profile Strip (no black box) */}
           <div className="stx-id-card">
             <div className="stx-avatar">{initials}</div>
             <div className="stx-id-body">
@@ -481,7 +518,6 @@ export default function AdminSettings() {
             </div>
           </div>
 
-          {/* Vertical / Mobile Horizontal Nav */}
           <nav className="stx-nav" aria-label="Settings sections">
             {TAB_META.map(({ id, label, note, Icon }) => {
               const active = tab === id
@@ -752,6 +788,134 @@ export default function AdminSettings() {
           {/* ================= FRONTEND CONTENT ================= */}
           {tab === 'frontend' && (
             <div className="stx-stack">
+              {/* Popup Banner Control */}
+              <div className="stx-box">
+                <div className="stx-box-head">
+                  <div>
+                    <h2 className="stx-box-title">Popup Banner</h2>
+                    <p className="stx-box-desc">Control the announcement/promo popup shown on the frontend.</p>
+                  </div>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+                    <input
+                      type="checkbox"
+                      checked={!!frontendContent.banner?.enabled}
+                      onChange={(e) =>
+                        setFrontendContent((prev) => ({
+                          ...prev,
+                          banner: { ...prev.banner, enabled: e.target.checked },
+                        }))
+                      }
+                    />
+                    <span>{frontendContent.banner?.enabled ? 'Enabled' : 'Disabled'}</span>
+                  </label>
+                </div>
+
+                <div className="stx-form-col">
+                  <div className="stx-two-col">
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Banner Title</label>
+                      <input
+                        className="form-control"
+                        value={frontendContent.banner?.title || ''}
+                        onChange={(e) =>
+                          setFrontendContent((prev) => ({
+                            ...prev,
+                            banner: { ...prev.banner, title: e.target.value },
+                          }))
+                        }
+                        placeholder="e.g. Launch Offer"
+                        style={interStyle}
+                      />
+                    </div>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Button Text</label>
+                      <input
+                        className="form-control"
+                        value={frontendContent.banner?.button_text || ''}
+                        onChange={(e) =>
+                          setFrontendContent((prev) => ({
+                            ...prev,
+                            banner: { ...prev.banner, button_text: e.target.value },
+                          }))
+                        }
+                        placeholder="e.g. Get Started"
+                        style={interStyle}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Banner Subtitle</label>
+                    <textarea
+                      className="form-control"
+                      rows={2}
+                      value={frontendContent.banner?.subtitle || ''}
+                      onChange={(e) =>
+                        setFrontendContent((prev) => ({
+                          ...prev,
+                          banner: { ...prev.banner, subtitle: e.target.value },
+                        }))
+                      }
+                      placeholder="Short popup message"
+                      style={interStyle}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>Button Link</label>
+                    <input
+                      className="form-control"
+                      value={frontendContent.banner?.button_link || ''}
+                      onChange={(e) =>
+                        setFrontendContent((prev) => ({
+                          ...prev,
+                          banner: { ...prev.banner, button_link: e.target.value },
+                        }))
+                      }
+                      placeholder="/pricing or https://..."
+                      style={interStyle}
+                    />
+                  </div>
+
+                  <div className="stx-brand-flex">
+                    <div className="stx-logo-frame" style={{ width: 140, height: 84 }}>
+                      {frontendContent.banner?.image_url ? (
+                        <img src={getFullUrl(frontendContent.banner.image_url)} alt="Banner" />
+                      ) : (
+                        <span className="stx-logo-glyph">🪧</span>
+                      )}
+                    </div>
+                    <div className="stx-brand-upload">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                        onChange={handleBannerUpload}
+                        disabled={uploadingBanner}
+                        style={{ fontSize: 13.5, ...interStyle, maxWidth: '100%' }}
+                      />
+                      <p className="stx-note">
+                        {uploadingBanner ? 'Uploading banner...' : 'PNG, JPG, or WebP, max 5MB.'}
+                      </p>
+                      {frontendContent.banner?.image_url && (
+                        <button
+                          type="button"
+                          className="stx-btn-danger"
+                          style={{ marginTop: 8 }}
+                          onClick={() =>
+                            setFrontendContent((prev) => ({
+                              ...prev,
+                              banner: { ...prev.banner, image_url: '' },
+                            }))
+                          }
+                        >
+                          Remove Banner Image
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="stx-box">
                 <div className="stx-box-head">
                   <div>
@@ -948,7 +1112,7 @@ export default function AdminSettings() {
                   type="button"
                   className="stx-btn-solid"
                   onClick={saveFrontendContent}
-                  disabled={savingFrontend}
+                  disabled={savingFrontend || uploadingBanner}
                 >
                   <IconCheck size={14} />
                   <span>{savingFrontend ? 'Saving...' : 'Save Frontend Content'}</span>
@@ -1103,10 +1267,7 @@ export default function AdminSettings() {
                     return (
                       <div key={planId} className="stx-plan-card">
                         <div className="stx-plan-head">
-                          <div
-                            className="stx-plan-mark"
-                            style={{ background: accent }}
-                          >
+                          <div className="stx-plan-mark" style={{ background: accent }}>
                             {String(plan.name || 'P').charAt(0).toUpperCase()}
                           </div>
                           <div className="stx-plan-titles">
@@ -1122,10 +1283,7 @@ export default function AdminSettings() {
                         </div>
 
                         <div className="stx-prog">
-                          <div
-                            className="stx-prog-bar"
-                            style={{ width: `${percent}%`, background: accent }}
-                          />
+                          <div className="stx-prog-bar" style={{ width: `${percent}%`, background: accent }} />
                         </div>
 
                         <div className="stx-feat-list">
@@ -1179,319 +1337,52 @@ export default function AdminSettings() {
         </main>
       </div>
 
-      {/* ============ STUDIO UI STYLES (NO BLACK BOX + MOBILE SAFE) ============ */}
+      {/* ============ STUDIO UI STYLES ============ */}
       <style>{`
-        .stx-root {
-          max-width: 1120px;
-          width: 100%;
-          box-sizing: border-box;
-          margin: 0 auto;
-          padding: 4px 0 36px;
-          color: #1e293b;
-        }
-        .stx-root *, .stx-root *::before, .stx-root *::after {
-          box-sizing: border-box;
-        }
-
-        .stx-header {
-          margin-bottom: 18px;
-          padding-bottom: 14px;
-          border-bottom: 1px solid #e2e8f0;
-        }
-        .stx-eyebrow {
-          display: inline-block;
-          font-size: 10.5px;
-          font-weight: 600;
-          letter-spacing: 0.08em;
-          color: #4f46e5;
-          background: #eef2ff;
-          padding: 2px 8px;
-          border-radius: 5px;
-          margin-bottom: 6px;
-        }
-        .stx-title {
-          font-size: 22px;
-          color: #0f172a;
-          margin: 0 0 3px;
-        }
-        .stx-sub {
-          font-size: 13px;
-          color: #64748b;
-          margin: 0;
-        }
-
-        /* Split Layout */
-        .stx-shell {
-          display: grid;
-          grid-template-columns: 248px minmax(0, 1fr);
-          gap: 20px;
-          align-items: start;
-          width: 100%;
-        }
-
-        /* Left Rail */
-        .stx-rail {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          position: sticky;
-          top: 16px;
-          min-width: 0;
-        }
-
-        /* Soft Indigo Profile Strip (replaced black box) */
-        .stx-id-card {
-          background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%);
-          color: #0f172a;
-          border-radius: 14px;
-          padding: 13px 14px;
-          display: flex;
-          align-items: center;
-          gap: 11px;
-          border: 1px solid #c7d2fe;
-          min-width: 0;
-        }
-        .stx-avatar {
-          width: 40px;
-          height: 40px;
-          border-radius: 11px;
-          background: linear-gradient(135deg, #4f46e5, #7c3aed);
-          color: #ffffff;
-          font-size: 16px;
-          font-weight: 600;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
+        .stx-root { max-width: 1120px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 4px 0 36px; color: #1e293b; }
+        .stx-root *, .stx-root *::before, .stx-root *::after { box-sizing: border-box; }
+        .stx-header { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+        .stx-eyebrow { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; color: #4f46e5; background: #eef2ff; padding: 2px 8px; border-radius: 5px; margin-bottom: 6px; }
+        .stx-title { font-size: 22px; color: #0f172a; margin: 0 0 3px; }
+        .stx-sub { font-size: 13px; color: #64748b; margin: 0; }
+        .stx-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 20px; align-items: start; width: 100%; }
+        .stx-rail { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; min-width: 0; }
+        .stx-id-card { background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%); color: #0f172a; border-radius: 14px; padding: 13px 14px; display: flex; align-items: center; gap: 11px; border: 1px solid #c7d2fe; min-width: 0; }
+        .stx-avatar { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #ffffff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .stx-id-body { min-width: 0; flex: 1; }
-        .stx-id-name {
-          font-size: 14px;
-          font-weight: 600;
-          color: #0f172a;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .stx-id-meta {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          margin-top: 3px;
-          flex-wrap: wrap;
-        }
-        .stx-role-tag {
-          font-size: 10px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          background: #ffffff;
-          border: 1px solid #c7d2fe;
-          color: #4f46e5;
-          padding: 1px 7px;
-          border-radius: 999px;
-        }
-        .stx-phone {
-          font-size: 11px;
-          color: #64748b;
-          font-variant-numeric: tabular-nums;
-        }
-
-        .stx-nav {
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 14px;
-          padding: 6px;
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          max-width: 100%;
-        }
-        .stx-nav-item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          width: 100%;
-          padding: 9px 11px;
-          border-radius: 10px;
-          border: 1px solid transparent;
-          background: transparent;
-          color: #475569;
-          cursor: pointer;
-          text-align: left;
-          font-family: inherit;
-          transition: all 0.15s ease;
-        }
-        .stx-nav-item:hover {
-          background: #ffffff;
-          color: #0f172a;
-        }
-        .stx-nav-item.is-active {
-          background: #ffffff;
-          border-color: #c7d2fe;
-          color: #4f46e5;
-          box-shadow: 0 2px 6px rgba(79, 70, 229, 0.07);
-        }
-        .stx-nav-ico {
-          width: 30px;
-          height: 30px;
-          border-radius: 8px;
-          background: #f1f5f9;
-          color: #64748b;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-        .stx-nav-item.is-active .stx-nav-ico {
-          background: #eef2ff;
-          color: #4f46e5;
-        }
-        .stx-nav-txt {
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-        }
-        .stx-nav-label {
-          font-size: 13px;
-          font-weight: 600;
-          line-height: 1.25;
-        }
-        .stx-nav-note {
-          font-size: 11px;
-          color: #94a3b8;
-          margin-top: 1px;
-        }
-
-        /* Right Canvas */
+        .stx-id-name { font-size: 14px; font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stx-id-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
+        .stx-role-tag { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; background: #ffffff; border: 1px solid #c7d2fe; color: #4f46e5; padding: 1px 7px; border-radius: 999px; }
+        .stx-phone { font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; }
+        .stx-nav { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 6px; display: flex; flex-direction: column; gap: 2px; max-width: 100%; }
+        .stx-nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #475569; cursor: pointer; text-align: left; font-family: inherit; transition: all 0.15s ease; }
+        .stx-nav-item:hover { background: #ffffff; color: #0f172a; }
+        .stx-nav-item.is-active { background: #ffffff; border-color: #c7d2fe; color: #4f46e5; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.07); }
+        .stx-nav-ico { width: 30px; height: 30px; border-radius: 8px; background: #f1f5f9; color: #64748b; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .stx-nav-item.is-active .stx-nav-ico { background: #eef2ff; color: #4f46e5; }
+        .stx-nav-txt { display: flex; flex-direction: column; min-width: 0; }
+        .stx-nav-label { font-size: 13px; font-weight: 600; line-height: 1.25; }
+        .stx-nav-note { font-size: 11px; color: #94a3b8; margin-top: 1px; }
         .stx-canvas { min-width: 0; width: 100%; }
         .stx-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-        .stx-box {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 14px;
-          padding: 18px 20px;
-          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-          min-width: 0;
-        }
-        .stx-box-head {
-          display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 12px;
-          padding-bottom: 12px;
-          margin-bottom: 14px;
-          border-bottom: 1px solid #f1f5f9;
-          flex-wrap: wrap;
-        }
-        .stx-box-title {
-          font-size: 15px;
-          font-weight: 600;
-          color: #0f172a;
-          margin: 0;
-        }
-        .stx-box-desc {
-          font-size: 12.5px;
-          color: #64748b;
-          margin: 2px 0 0;
-        }
-
-        /* Buttons */
-        .stx-btn-solid {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          height: 36px;
-          padding: 0 15px;
-          border-radius: 9px;
-          border: none;
-          background: #4f46e5;
-          color: #ffffff;
-          font-size: 12.5px;
-          font-weight: 500;
-          font-family: inherit;
-          cursor: pointer;
-          white-space: nowrap;
-          transition: background 0.15s ease;
-        }
+        .stx-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); min-width: 0; }
+        .stx-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; }
+        .stx-box-title { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0; }
+        .stx-box-desc { font-size: 12.5px; color: #64748b; margin: 2px 0 0; }
+        .stx-btn-solid { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 15px; border-radius: 9px; border: none; background: #4f46e5; color: #ffffff; font-size: 12.5px; font-weight: 500; font-family: inherit; cursor: pointer; white-space: nowrap; transition: background 0.15s ease; }
         .stx-btn-solid:hover:not(:disabled) { background: #4338ca; }
         .stx-btn-solid:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .stx-btn-ghost {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          height: 34px;
-          padding: 0 13px;
-          border-radius: 9px;
-          border: 1px solid #e2e8f0;
-          background: #ffffff;
-          color: #334155;
-          font-size: 12.5px;
-          font-weight: 500;
-          font-family: inherit;
-          cursor: pointer;
-          white-space: nowrap;
-          transition: all 0.14s ease;
-        }
-        .stx-btn-ghost:hover:not(:disabled) {
-          background: #f8fafc;
-          border-color: #cbd5e1;
-          color: #0f172a;
-        }
-
-        .stx-btn-danger {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 5px;
-          height: 32px;
-          padding: 0 12px;
-          border-radius: 8px;
-          border: 1px solid #fecaca;
-          background: #fef2f2;
-          color: #dc2626;
-          font-size: 12px;
-          font-weight: 500;
-          font-family: inherit;
-          cursor: pointer;
-          white-space: nowrap;
-        }
+        .stx-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 9px; border: 1px solid #e2e8f0; background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 500; font-family: inherit; cursor: pointer; white-space: nowrap; transition: all 0.14s ease; }
+        .stx-btn-ghost:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+        .stx-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #dc2626; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; white-space: nowrap; }
         .stx-btn-danger:hover { background: #fee2e2; }
-
-        /* Security */
-        .stx-pill-field {
-          padding: 10px 14px;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 10px;
-          font-size: 13.5px;
-          font-weight: 600;
-          color: #0f172a;
-        }
+        .stx-pill-field { padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: #0f172a; }
         .stx-inline-box { display: flex; flex-direction: column; gap: 10px; }
         .stx-row-end { display: flex; justify-content: flex-end; gap: 8px; }
         .stx-form-col { display: flex; flex-direction: column; gap: 14px; }
         .stx-input-wrap { position: relative; }
         .stx-input-wrap .form-control { padding-right: 40px; }
-        .stx-eye {
-          position: absolute;
-          right: 8px;
-          top: 50%;
-          transform: translateY(-50%);
-          width: 30px;
-          height: 30px;
-          border: none;
-          background: transparent;
-          color: #64748b;
-          border-radius: 7px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-        }
+        .stx-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border: none; background: transparent; color: #64748b; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
         .stx-eye:hover { background: #f1f5f9; color: #0f172a; }
         .stx-meter { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
         .stx-meter-bars { display: flex; gap: 4px; flex: 1; }
@@ -1500,228 +1391,63 @@ export default function AdminSettings() {
         .stx-feedback { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; margin-top: 6px; }
         .stx-feedback.is-ok { color: #059669; }
         .stx-feedback.is-bad { color: #dc2626; }
-        .stx-footer-bar {
-          display: flex;
-          justify-content: flex-end;
-          gap: 8px;
-          padding-top: 10px;
-          border-top: 1px solid #f1f5f9;
-        }
-
-        /* Branding */
+        .stx-footer-bar { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
         .stx-brand-flex { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-        .stx-logo-frame {
-          width: 104px;
-          height: 104px;
-          border-radius: 14px;
-          background: #f8fafc;
-          border: 1.5px dashed #cbd5e1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          overflow: hidden;
-          flex-shrink: 0;
-        }
+        .stx-logo-frame { width: 104px; height: 104px; border-radius: 14px; background: #f8fafc; border: 1.5px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
         .stx-logo-frame img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
         .stx-logo-glyph { font-size: 34px; opacity: 0.6; }
         .stx-brand-upload { flex: 1; min-width: 0; }
         .stx-note { font-size: 12px; color: #64748b; margin: 7px 0 0; line-height: 1.5; }
-        .stx-save-strip {
-          display: flex;
-          justify-content: flex-end;
-          padding: 12px 16px;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 12px;
-        }
-
-        /* Frontend */
+        .stx-save-strip { display: flex; justify-content: flex-end; padding: 12px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
         .stx-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-
-        /* Terms */
         .stx-empty-txt { padding: 24px; text-align: center; color: #64748b; font-size: 13px; margin: 0; }
-        .stx-empty-state {
-          padding: 36px 16px;
-          text-align: center;
-          color: #94a3b8;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 6px;
-          background: #f8fafc;
-          border: 1px dashed #cbd5e1;
-          border-radius: 12px;
-        }
+        .stx-empty-state { padding: 36px 16px; text-align: center; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; }
         .stx-empty-state p { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: #334155; }
         .stx-empty-state span { font-size: 12.5px; color: #64748b; }
         .stx-terms-stack { display: flex; flex-direction: column; gap: 10px; }
-        .stx-term-card {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 13px 14px;
-          border: 1px solid #e2e8f0;
-          border-radius: 11px;
-          background: #f8fafc;
-        }
-        .stx-term-ico {
-          width: 36px;
-          height: 36px;
-          border-radius: 9px;
-          background: #eef2ff;
-          color: #4f46e5;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
+        .stx-term-card { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 11px; background: #f8fafc; }
+        .stx-term-ico { width: 36px; height: 36px; border-radius: 9px; background: #eef2ff; color: #4f46e5; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .stx-term-info { flex: 1; min-width: 0; }
         .stx-term-name { font-size: 13.5px; font-weight: 600; color: #0f172a; }
         .stx-term-path { font-size: 12px; color: #64748b; margin-top: 2px; word-break: break-all; }
-        .stx-term-path code {
-          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-          font-size: 11px;
-          color: #4f46e5;
-          background: #eef2ff;
-          padding: 1px 6px;
-          border-radius: 4px;
-        }
+        .stx-term-path code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; color: #4f46e5; background: #eef2ff; padding: 1px 6px; border-radius: 4px; }
         .stx-term-btns { display: inline-flex; gap: 6px; flex-shrink: 0; }
         .stx-slug-hint { font-size: 12px; color: #64748b; margin-top: 6px; }
-        .stx-slug-hint code {
-          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-          color: #4f46e5;
-          background: #eef2ff;
-          padding: 2px 7px;
-          border-radius: 5px;
-        }
-
-        /* Plans */
+        .stx-slug-hint code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #4f46e5; background: #eef2ff; padding: 2px 7px; border-radius: 5px; }
         .stx-summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .stx-sum-tile {
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 11px;
-          padding: 12px 8px;
-          text-align: center;
-        }
-        .stx-sum-tile.is-accent {
-          background: #eef2ff;
-          border-color: #c7d2fe;
-        }
+        .stx-sum-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 12px 8px; text-align: center; }
+        .stx-sum-tile.is-accent { background: #eef2ff; border-color: #c7d2fe; }
         .stx-sum-val { font-size: 20px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
         .stx-sum-tile.is-accent .stx-sum-val { color: #4f46e5; }
         .stx-sum-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin-top: 3px; }
-
         .stx-plans-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-        .stx-plan-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 14px;
-          padding: 16px;
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-        }
+        .stx-plan-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
         .stx-plan-head { display: flex; align-items: center; gap: 10px; }
-        .stx-plan-mark {
-          width: 38px;
-          height: 38px;
-          border-radius: 10px;
-          color: #ffffff;
-          font-size: 15px;
-          font-weight: 700;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
+        .stx-plan-mark { width: 38px; height: 38px; border-radius: 10px; color: #ffffff; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .stx-plan-titles { flex: 1; min-width: 0; }
         .stx-plan-name { font-size: 14px; font-weight: 600; color: #0f172a; }
         .stx-plan-price { font-size: 12px; color: #64748b; font-variant-numeric: tabular-nums; margin-top: 1px; }
-        .stx-plan-pill {
-          font-size: 11px;
-          font-weight: 700;
-          padding: 3px 9px;
-          border-radius: 999px;
-          border: 1px solid;
-          font-variant-numeric: tabular-nums;
-        }
+        .stx-plan-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid; font-variant-numeric: tabular-nums; }
         .stx-prog { height: 5px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
         .stx-prog-bar { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
-
         .stx-feat-list { display: flex; flex-direction: column; gap: 7px; flex: 1; }
-        .stx-feat-btn {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          width: 100%;
-          padding: 9px 11px;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 10px;
-          cursor: pointer;
-          text-align: left;
-          font-family: inherit;
-          transition: all 0.14s ease;
-        }
+        .stx-feat-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 11px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; text-align: left; font-family: inherit; transition: all 0.14s ease; }
         .stx-feat-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
-        .stx-feat-ico {
-          width: 30px;
-          height: 30px;
-          border-radius: 8px;
-          background: #e2e8f0;
-          color: #475569;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
+        .stx-feat-ico { width: 30px; height: 30px; border-radius: 8px; background: #e2e8f0; color: #475569; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .stx-feat-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
         .stx-feat-title { font-size: 12.5px; font-weight: 600; color: #0f172a; }
         .stx-feat-sub { font-size: 11px; color: #64748b; }
-        .stx-check {
-          width: 20px;
-          height: 20px;
-          border-radius: 6px;
-          border: 1.5px solid #cbd5e1;
-          background: #ffffff;
-          color: #ffffff;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-        .stx-plan-submit {
-          width: 100%;
-          padding: 10px;
-          border: none;
-          border-radius: 9px;
-          color: #ffffff;
-          font-size: 12.5px;
-          font-weight: 600;
-          font-family: inherit;
-          cursor: pointer;
-          margin-top: auto;
-          transition: opacity 0.15s ease;
-        }
+        .stx-check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .stx-plan-submit { width: 100%; padding: 10px; border: none; border-radius: 9px; color: #ffffff; font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer; margin-top: auto; transition: opacity 0.15s ease; }
         .stx-plan-submit:hover:not(:disabled) { opacity: 0.92; }
         .stx-plan-submit:disabled { cursor: not-allowed; }
-
-        /* Responsive */
         @media (max-width: 860px) {
           .stx-shell { grid-template-columns: 1fr; gap: 14px; }
           .stx-rail { position: static; }
-          .stx-nav {
-            flex-direction: row;
-            overflow-x: auto;
-            padding: 5px;
-            -webkit-overflow-scrolling: touch;
-          }
+          .stx-nav { flex-direction: row; overflow-x: auto; padding: 5px; -webkit-overflow-scrolling: touch; }
           .stx-nav-item { width: auto; flex-shrink: 0; padding: 7px 11px; }
           .stx-nav-note { display: none; }
-          .stx-two-col,
-          .stx-plans-grid { grid-template-columns: 1fr; }
+          .stx-two-col, .stx-plans-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 640px) {
           .stx-box { padding: 14px; border-radius: 12px; }
@@ -1731,11 +1457,8 @@ export default function AdminSettings() {
           .stx-term-card { flex-wrap: wrap; padding: 12px; }
           .stx-term-btns { width: 100%; }
           .stx-term-btns button { flex: 1; }
-          .stx-row-end,
-          .stx-footer-bar { flex-direction: column-reverse; }
-          .stx-row-end button,
-          .stx-footer-bar button,
-          .stx-save-strip button { width: 100%; }
+          .stx-row-end, .stx-footer-bar { flex-direction: column-reverse; }
+          .stx-row-end button, .stx-footer-bar button, .stx-save-strip button { width: 100%; }
         }
       `}</style>
     </div>
