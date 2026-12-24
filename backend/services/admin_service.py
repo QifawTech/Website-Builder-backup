@@ -1,3 +1,4 @@
+import time
 from datetime import datetime, timezone
 from database.mongo import get_db
 from bson import ObjectId
@@ -9,26 +10,48 @@ def _now():
     return datetime.now(timezone.utc)
 
 
+# Short-lived in-memory cache for dashboard stats (reduces Atlas load under bursts)
+_STATS_CACHE = {"data": None, "expires_at": 0.0}
+_STATS_TTL_SECONDS = 15.0
+
+
 # ============================================================
 # DASHBOARD
 # ============================================================
-def dashboard_stats():
+def dashboard_stats(force_refresh=False):
+    now_ts = time.monotonic()
+    if not force_refresh and _STATS_CACHE["data"] is not None and now_ts < _STATS_CACHE["expires_at"]:
+        return _STATS_CACHE["data"]
+
     db = get_db()
 
     total_users = db.users.count_documents({"role": "user"})
     active_users = db.users.count_documents({"role": "user", "is_active": True})
     total_websites = db.websites.count_documents({})
     published_websites = db.websites.count_documents({"status": "published"})
-    total_payments = db.payments.count_documents({})
-    pending_payments = db.payments.count_documents({"status": "pending"})
 
-    r = list(db.payments.aggregate([
-        {"$match": {"status": "successful"}},
-        {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
+    pay_facet = list(db.payments.aggregate([
+        {
+            "$facet": {
+                "total": [{"$count": "count"}],
+                "pending": [
+                    {"$match": {"status": "pending"}},
+                    {"$count": "count"},
+                ],
+                "revenue": [
+                    {"$match": {"status": "successful"}},
+                    {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
+                ],
+            }
+        }
     ]))
-    revenue = r[0]["total"] if r else 0
 
-    return {
+    facet = pay_facet[0] if pay_facet else {}
+    total_payments = facet.get("total", [{}])[0].get("count", 0) if facet.get("total") else 0
+    pending_payments = facet.get("pending", [{}])[0].get("count", 0) if facet.get("pending") else 0
+    revenue = facet.get("revenue", [{}])[0].get("total", 0) if facet.get("revenue") else 0
+
+    result = {
         "total_users": total_users,
         "active_users": active_users,
         "total_websites": total_websites,
@@ -38,11 +61,15 @@ def dashboard_stats():
         "revenue": revenue,
     }
 
+    _STATS_CACHE["data"] = result
+    _STATS_CACHE["expires_at"] = now_ts + _STATS_TTL_SECONDS
+    return result
+
 
 # ============================================================
 # USERS
 # ============================================================
-def list_users(search=None, category_id=None):
+def list_users(search=None, category_id=None, limit=50, skip=0):
     db = get_db()
     q = {"role": "user"}
     if search:
@@ -53,47 +80,79 @@ def list_users(search=None, category_id=None):
         except Exception:
             pass
 
-    users = list(db.users.find(q).sort("created_at", -1))
+    safe_limit = max(1, min(int(limit or 50), 200))
+    safe_skip = max(0, int(skip or 0))
+
+    projection = {
+        "username": 1,
+        "mobile": 1,
+        "role": 1,
+        "is_active": 1,
+        "category_id": 1,
+        "preferred_plan_id": 1,
+        "created_at": 1,
+    }
+
+    users = list(
+        db.users.find(q, projection)
+        .sort("created_at", -1)
+        .skip(safe_skip)
+        .limit(safe_limit)
+    )
+
+    if not users:
+        return []
+
+    user_ids = [u["_id"] for u in users]
+    cat_ids = list({u["category_id"] for u in users if u.get("category_id")})
+    plan_ids = list({u["preferred_plan_id"] for u in users if u.get("preferred_plan_id")})
+
+    cat_map = {}
+    if cat_ids:
+        for c in db.categories.find({"_id": {"$in": cat_ids}}, {"name": 1}):
+            cat_map[c["_id"]] = {"id": str(c["_id"]), "name": c["name"]}
+
+    plan_map = {}
+    if plan_ids:
+        for p in db.pricing_plans.find({"_id": {"$in": plan_ids}}, {"name": 1, "price": 1}):
+            plan_map[p["_id"]] = {
+                "id": str(p["_id"]),
+                "name": p["name"],
+                "price": p["price"],
+            }
+
+    website_map = {}
+    web_projection = {
+        "user_id": 1,
+        "name": 1,
+        "template_name": 1,
+        "plan_name": 1,
+        "status": 1,
+        "payment_status": 1,
+    }
+    for w in db.websites.find({"user_id": {"$in": user_ids}}, web_projection):
+        uid = w.get("user_id")
+        if uid and uid not in website_map:
+            website_map[uid] = {
+                "id": str(w["_id"]),
+                "name": w.get("name"),
+                "template_name": w.get("template_name"),
+                "plan_name": w.get("plan_name"),
+                "status": w.get("status"),
+                "payment_status": w.get("payment_status"),
+            }
 
     out = []
     for u in users:
-        cat = None
-        if u.get("category_id"):
-            c = db.categories.find_one({"_id": u["category_id"]})
-            if c:
-                cat = {"id": str(c["_id"]), "name": c["name"]}
-
-        pref_plan = None
-        if u.get("preferred_plan_id"):
-            p = db.pricing_plans.find_one({"_id": u["preferred_plan_id"]})
-            if p:
-                pref_plan = {
-                    "id": str(p["_id"]),
-                    "name": p["name"],
-                    "price": p["price"],
-                }
-
-        website = db.websites.find_one({"user_id": u["_id"]})
-        web_info = None
-        if website:
-            web_info = {
-                "id": str(website["_id"]),
-                "name": website.get("name"),
-                "template_name": website.get("template_name"),
-                "plan_name": website.get("plan_name"),
-                "status": website.get("status"),
-                "payment_status": website.get("payment_status"),
-            }
-
         out.append({
             "id": str(u["_id"]),
             "username": u["username"],
             "mobile": u.get("mobile"),
             "role": u.get("role"),
             "is_active": u.get("is_active", True),
-            "category": cat,
-            "preferred_plan": pref_plan,
-            "website": web_info,
+            "category": cat_map.get(u.get("category_id")),
+            "preferred_plan": plan_map.get(u.get("preferred_plan_id")),
+            "website": website_map.get(u["_id"]),
             "created_at": u.get("created_at").isoformat() if u.get("created_at") else None,
         })
     return out
@@ -112,6 +171,7 @@ def toggle_user_active(user_id, admin_id, admin_username, activate=True):
         {"_id": ObjectId(user_id)},
         {"$set": {"is_active": bool(activate), "updated_at": _now()}}
     )
+    _STATS_CACHE["expires_at"] = 0.0
     log_action(
         admin_id=admin_id,
         admin_username=admin_username,
@@ -123,9 +183,27 @@ def toggle_user_active(user_id, admin_id, admin_username, activate=True):
     return {"id": str(user["_id"]), "is_active": bool(activate)}, None
 
 
-def list_all_websites():
+def list_all_websites(limit=100, skip=0):
     db = get_db()
-    websites = list(db.websites.find({}).sort("created_at", -1))
+    safe_limit = max(1, min(int(limit or 100), 500))
+    safe_skip = max(0, int(skip or 0))
+
+    projection = {
+        "name": 1,
+        "username": 1,
+        "user_id": 1,
+        "template_name": 1,
+        "plan_name": 1,
+        "status": 1,
+        "payment_status": 1,
+        "created_at": 1,
+    }
+    websites = list(
+        db.websites.find({}, projection)
+        .sort("created_at", -1)
+        .skip(safe_skip)
+        .limit(safe_limit)
+    )
     out = []
     for w in websites:
         out.append({
@@ -187,6 +265,7 @@ def update_user_details(user_id, data, admin_id=None, admin_username=None):
 
     updates["updated_at"] = _now()
     db.users.update_one({"_id": obj_id}, {"$set": updates})
+    _STATS_CACHE["expires_at"] = 0.0
 
     if admin_id:
         log_action(
@@ -226,8 +305,8 @@ def delete_user_by_id(user_id, admin_id=None, admin_username=None):
     if not user:
         return None, "User not found"
 
-    if user.get("role") == "admin":
-        admin_count = db.users.count_documents({"role": "admin"})
+    if user.get("role") in ("admin", "super_admin"):
+        admin_count = db.users.count_documents({"role": {"$in": ["admin", "super_admin"]}})
         if admin_count <= 1:
             return None, "Cannot delete the last admin"
 
@@ -244,6 +323,7 @@ def delete_user_by_id(user_id, admin_id=None, admin_username=None):
         pass
 
     db.users.delete_one({"_id": obj_id})
+    _STATS_CACHE["expires_at"] = 0.0
 
     if admin_id:
         log_action(

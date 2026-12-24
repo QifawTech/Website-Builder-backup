@@ -15,7 +15,7 @@ const interStyle = {
 
 const headingStyle = {
   ...interStyle,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: '-0.02em',
 }
 
@@ -55,6 +55,24 @@ const IconTrash = ({ size = 16 }) => (
     <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
   </svg>
 )
+
+const PLAN_TONES = [
+  { bg: '#eef2ff', color: '#4f46e5' },
+  { bg: '#f5f3ff', color: '#7c3aed' },
+  { bg: '#ecfeff', color: '#0891b2' },
+  { bg: '#ecfdf5', color: '#059669' },
+  { bg: '#fffbeb', color: '#d97706' },
+]
+
+const getPlanTone = (name = '') => {
+  const n = name.toLowerCase()
+  if (n.includes('pro')) return { bg: '#eef2ff', color: '#4f46e5' }
+  if (n.includes('custom')) return { bg: '#f5f3ff', color: '#7c3aed' }
+  if (n.includes('basic')) return { bg: '#ecfeff', color: '#0891b2' }
+  let hash = 0
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash)
+  return PLAN_TONES[Math.abs(hash) % PLAN_TONES.length]
+}
 
 /* ✅ Feature normalize */
 const normalizeFeature = (f) => {
@@ -229,134 +247,194 @@ export default function ManagePricing() {
 
   if (loading) return <Loader />
 
+  const activeCount = plans.filter((p) => p.is_active).length
+
   return (
-    <div style={interStyle} className="mp-root">
-      {/* HEAD */}
-      <div className="page-head">
+    <div style={interStyle} className="mp2-root">
+      {/* ---------- Page Head ---------- */}
+      <div className="mp2-head">
         <div>
-          <h1 className="page-title" style={headingStyle}>Pricing Plans</h1>
-          <p className="page-sub" style={{ ...interStyle, fontWeight: 400 }}>
+          <div className="mp2-title-row">
+            <h1 className="mp2-title" style={headingStyle}>Pricing Plans</h1>
+            <span className="mp2-count-pill">
+              {activeCount}/{plans.length} active
+            </span>
+          </div>
+          <p className="mp2-sub">
             {plans.length} plans — changes reflect live on public site
           </p>
         </div>
         <button
-          className="btn btn-primary"
+          type="button"
+          className="mp2-btn-primary"
           onClick={openNew}
-          style={{ ...interStyle, fontWeight: 500 }}
         >
-          <IconPlus size={16} /> Add Plan
+          <IconPlus size={15} />
+          <span>Add Plan</span>
         </button>
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        {/* Desktop Table */}
-        <div className="table-wrap mp-desktop" style={{ border: 'none', borderRadius: 0 }}>
-          <table className="mp-table">
-            <thead>
-              <tr>
-                <th>Plan</th>
-                <th>Price</th>
-                <th>Description</th>
-                <th>Features</th>
-                <th>Status</th>
-                <th style={{ textAlign: 'right' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {plans.map((p) => (
-                <tr key={p._id || p.id}>
-                  <td className="mp-td-name">{p.name}</td>
-                  <td className="mp-td-price">
-                    ₹{Number(p.price).toLocaleString('en-IN')}
-                  </td>
-                  <td className="mp-td-desc">{p.description || '—'}</td>
-                  <td className="mp-td-features">
-                    {p.features?.length || 0} features
-                  </td>
-                  <td>
-                    <span className={`mp-badge ${p.is_active ? 'is-active' : 'is-inactive'}`}>
-                      {p.is_active ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <div className="mp-actions">
+      {/* ---------- Unified Surface ---------- */}
+      <div className="mp2-surface">
+        {plans.length === 0 ? (
+          <div className="mp2-empty">
+            <div className="mp2-empty-title">No pricing plans yet</div>
+            <div className="mp2-empty-sub">Click "Add Plan" to create your first pricing tier</div>
+          </div>
+        ) : (
+          <>
+            {/* Desktop Table */}
+            <div className="mp2-table-wrap mp2-desktop">
+              <table className="mp2-table">
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Price</th>
+                    <th>Description</th>
+                    <th>Features</th>
+                    <th>Status</th>
+                    <th className="mp2-th-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {plans.map((p) => {
+                    const tone = getPlanTone(p.name)
+                    return (
+                      <tr key={p._id || p.id}>
+                        <td>
+                          <div className="mp2-name-cell">
+                            <span
+                              className="mp2-initial"
+                              style={{ background: tone.bg, color: tone.color }}
+                            >
+                              {(p.name || '?').charAt(0).toUpperCase()}
+                            </span>
+                            <span className="mp2-name">{p.name}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="mp2-price-pill">
+                            ₹{Number(p.price).toLocaleString('en-IN')}
+                          </span>
+                        </td>
+                        <td className="mp2-desc-cell">
+                          {p.description || <span className="mp2-muted">—</span>}
+                        </td>
+                        <td>
+                          <span className="mp2-feat-chip">
+                            {p.features?.length || 0} features
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`mp2-status ${p.is_active ? 'is-active' : 'is-inactive'}`}>
+                            <span className="mp2-dot" />
+                            {p.is_active ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td className="mp2-td-right">
+                          <div className="mp2-actions">
+                            <button
+                              type="button"
+                              className="mp2-icon-btn mp2-icon-edit"
+                              onClick={() => openEdit(p)}
+                              aria-label="Edit plan"
+                            >
+                              <IconEdit size={14} />
+                              <span className="mp2-tip">Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              className={`mp2-icon-btn ${p.is_active ? 'mp2-icon-off' : 'mp2-icon-on'}`}
+                              onClick={() => toggle(p)}
+                              aria-label={p.is_active ? 'Deactivate' : 'Activate'}
+                            >
+                              {p.is_active ? <IconX size={14} /> : <IconCheck size={14} />}
+                              <span className="mp2-tip">{p.is_active ? 'Deactivate' : 'Activate'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="mp2-icon-btn mp2-icon-delete"
+                              onClick={() => askDelete(p)}
+                              aria-label="Delete plan"
+                            >
+                              <IconTrash size={14} />
+                              <span className="mp2-tip">Delete</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Cards */}
+            <div className="mp2-mobile">
+              {plans.map((p) => {
+                const tone = getPlanTone(p.name)
+                return (
+                  <div key={p._id || p.id} className="mp2-card">
+                    <div className="mp2-card-head">
+                      <div className="mp2-name-cell">
+                        <span
+                          className="mp2-initial"
+                          style={{ background: tone.bg, color: tone.color }}
+                        >
+                          {(p.name || '?').charAt(0).toUpperCase()}
+                        </span>
+                        <div className="mp2-card-title">{p.name}</div>
+                      </div>
+                      <span className={`mp2-status ${p.is_active ? 'is-active' : 'is-inactive'}`}>
+                        <span className="mp2-dot" />
+                        {p.is_active ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+
+                    <div className="mp2-card-meta">
+                      <div className="mp2-card-price-row">
+                        <span className="mp2-card-price">
+                          ₹{Number(p.price).toLocaleString('en-IN')}
+                        </span>
+                        <span className="mp2-feat-chip">
+                          {p.features?.length || 0} feature{(p.features?.length || 0) !== 1 ? 's' : ''}
+                        </span>
+                      </div>
+                      {p.description && <div className="mp2-card-desc">{p.description}</div>}
+                    </div>
+
+                    <div className="mp2-card-actions">
                       <button
-                        className="mp-icon-btn mp-icon-edit"
+                        type="button"
+                        className="mp2-icon-btn mp2-icon-edit mp2-icon-flex"
                         onClick={() => openEdit(p)}
                         aria-label="Edit plan"
                       >
                         <IconEdit size={15} />
-                        <span className="mp-tip">Edit</span>
                       </button>
                       <button
-                        className={`mp-icon-btn ${p.is_active ? 'mp-icon-off' : 'mp-icon-on'}`}
+                        type="button"
+                        className={`mp2-icon-btn mp2-icon-flex ${p.is_active ? 'mp2-icon-off' : 'mp2-icon-on'}`}
                         onClick={() => toggle(p)}
                         aria-label={p.is_active ? 'Deactivate' : 'Activate'}
                       >
                         {p.is_active ? <IconX size={15} /> : <IconCheck size={15} />}
-                        <span className="mp-tip">{p.is_active ? 'Deactivate' : 'Activate'}</span>
                       </button>
                       <button
-                        className="mp-icon-btn mp-icon-delete"
+                        type="button"
+                        className="mp2-icon-btn mp2-icon-delete mp2-icon-flex"
                         onClick={() => askDelete(p)}
                         aria-label="Delete plan"
                       >
                         <IconTrash size={15} />
-                        <span className="mp-tip">Delete</span>
                       </button>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Mobile Cards */}
-        <div className="mp-mobile">
-          {plans.map((p) => (
-            <div key={p._id || p.id} className="mp-card">
-              <div className="mp-card-head">
-                <div className="mp-card-title">{p.name}</div>
-                <span className={`mp-badge ${p.is_active ? 'is-active' : 'is-inactive'}`}>
-                  {p.is_active ? 'Active' : 'Inactive'}
-                </span>
-              </div>
-              <div className="mp-price">
-                ₹{Number(p.price).toLocaleString('en-IN')}
-              </div>
-              {p.description && <div className="mp-desc">{p.description}</div>}
-              <div className="mp-features">
-                <span className="mp-features-count">
-                  {p.features?.length || 0} feature{(p.features?.length || 0) !== 1 ? 's' : ''}
-                </span>
-              </div>
-              <div className="mp-card-actions">
-                <button
-                  className="mp-icon-btn mp-icon-edit mp-icon-btn-flex"
-                  onClick={() => openEdit(p)}
-                  aria-label="Edit plan"
-                >
-                  <IconEdit size={16} />
-                </button>
-                <button
-                  className={`mp-icon-btn mp-icon-btn-flex ${p.is_active ? 'mp-icon-off' : 'mp-icon-on'}`}
-                  onClick={() => toggle(p)}
-                  aria-label={p.is_active ? 'Deactivate' : 'Activate'}
-                >
-                  {p.is_active ? <IconX size={16} /> : <IconCheck size={16} />}
-                </button>
-                <button
-                  className="mp-icon-btn mp-icon-delete mp-icon-btn-flex"
-                  onClick={() => askDelete(p)}
-                  aria-label="Delete plan"
-                >
-                  <IconTrash size={16} />
-                </button>
-              </div>
+                  </div>
+                )
+              })}
             </div>
-          ))}
-        </div>
+          </>
+        )}
       </div>
 
       {/* ADD / EDIT MODAL */}
@@ -382,8 +460,9 @@ export default function ManagePricing() {
               {saving ? 'Saving...' : 'Save'}
             </button>
           </>
-        }>
-        <div className="mp-modal-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        }
+      >
+        <div className="mp2-modal-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
           <div className="form-group">
             <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>
               Plan Name <span className="req">*</span>
@@ -453,15 +532,15 @@ export default function ManagePricing() {
           <label className="form-label" style={{ ...interStyle, fontWeight: 500 }}>
             Features
           </label>
-          <p className="mp-feat-hint">
+          <p className="mp2-feat-hint">
             Click the icon to switch between <strong>included</strong> (green ✓) and <strong>not included</strong> (red ✕).
           </p>
 
           {form.features.map((feature, i) => (
-            <div key={i} className="feature-row">
+            <div key={i} className="mp2-feature-row">
               <button
                 type="button"
-                className={`feat-toggle ${feature.type === 'negative' ? 'is-negative' : 'is-positive'}`}
+                className={`mp2-feat-toggle ${feature.type === 'negative' ? 'is-negative' : 'is-positive'}`}
                 onClick={() => toggleFeatureType(i)}
                 title={
                   feature.type === 'positive'
@@ -477,7 +556,7 @@ export default function ManagePricing() {
               </button>
 
               <input
-                className="form-control feat-input"
+                className="form-control mp2-feat-input"
                 value={feature.text}
                 placeholder={`Feature ${i + 1}`}
                 onChange={(e) => updateFeatureText(i, e.target.value)}
@@ -485,7 +564,7 @@ export default function ManagePricing() {
               />
 
               <button
-                className="btn btn-outline btn-sm feat-remove"
+                className="btn btn-outline btn-sm mp2-feat-remove"
                 onClick={() => removeFeature(i)}
                 type="button"
                 style={{ ...interStyle, fontWeight: 500 }}
@@ -505,7 +584,7 @@ export default function ManagePricing() {
           </button>
         </div>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, ...interStyle, fontWeight: 500 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, ...interStyle, fontWeight: 500, color: '#334155' }}>
           <input
             type="checkbox"
             checked={form.is_active}
@@ -517,29 +596,29 @@ export default function ManagePricing() {
 
       {/* DELETE MODAL */}
       {deleteTarget && (
-        <div className="mp-del-backdrop" onClick={cancelDelete}>
-          <div className="mp-del-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="mp-del-icon">
-              <IconTrash size={24} />
+        <div className="mp2-del-backdrop" onClick={cancelDelete}>
+          <div className="mp2-del-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="mp2-del-icon">
+              <IconTrash size={22} />
             </div>
 
-            <h2 className="mp-del-title">Delete Plan?</h2>
+            <h2 className="mp2-del-title">Delete Plan?</h2>
 
-            <p className="mp-del-desc">
+            <p className="mp2-del-desc">
               You're about to permanently delete{' '}
               <strong>"{deleteTarget.name}"</strong>. This action cannot be undone.
             </p>
 
-            <div className="mp-del-info">
-              <div className="mp-del-info-row">
+            <div className="mp2-del-info">
+              <div className="mp2-del-info-row">
                 <span>Price</span>
                 <strong>₹{Number(deleteTarget.price).toLocaleString('en-IN')}</strong>
               </div>
-              <div className="mp-del-info-row">
+              <div className="mp2-del-info-row">
                 <span>Features</span>
                 <strong>{deleteTarget.features?.length || 0}</strong>
               </div>
-              <div className="mp-del-info-row">
+              <div className="mp2-del-info-row">
                 <span>Status</span>
                 <strong style={{ color: deleteTarget.is_active ? '#059669' : '#dc2626' }}>
                   {deleteTarget.is_active ? 'Active' : 'Inactive'}
@@ -548,12 +627,12 @@ export default function ManagePricing() {
             </div>
 
             {deleteTarget.is_active && (
-              <div className="mp-del-warn">
+              <div className="mp2-del-warn">
                 ⚠️ This plan is currently active and visible on the public site.
               </div>
             )}
 
-            <div className="mp-del-actions">
+            <div className="mp2-del-actions">
               <button
                 className="btn btn-outline"
                 onClick={cancelDelete}
@@ -575,125 +654,234 @@ export default function ManagePricing() {
         </div>
       )}
 
-      {/* ============================================================
-          STYLES
-          ============================================================ */}
+      {/* ============ MODERN SCOPED STYLES ============ */}
       <style>{`
-        .mp-table { width: 100%; border-collapse: collapse; }
-        .mp-table thead th {
-          text-align: left;
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: #6b7280;
-          padding: 14px 16px;
-          background: #f9fafb;
-          border-bottom: 1px solid #f3f4f6;
-          white-space: nowrap;
-        }
-        .mp-table tbody td {
-          padding: 16px;
-          border-bottom: 1px solid #f3f4f6;
-          font-size: 14px;
+        .mp2-root {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 4px 0 28px;
           color: #0f172a;
-          vertical-align: middle;
         }
-        .mp-table tbody tr:hover td { background: #fafbff; }
-        .mp-table tbody tr:last-child td { border-bottom: none; }
 
-        .mp-td-name { font-weight: 700; color: #0f172a; letter-spacing: -0.01em; }
-        .mp-td-price { font-weight: 700; color: #0f172a; }
-        .mp-td-desc { color: #475569; max-width: 260px; line-height: 1.5; }
-        .mp-td-features { color: #64748b; font-size: 13px; }
-
-        .mp-badge {
+        /* Head */
+        .mp2-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 18px;
+          flex-wrap: wrap;
+        }
+        .mp2-title-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 3px;
+        }
+        .mp2-title {
+          font-size: 21px;
+          color: #0f172a;
+          margin: 0;
+          line-height: 1.25;
+        }
+        .mp2-count-pill {
+          font-size: 11.5px;
+          font-weight: 500;
+          color: #4f46e5;
+          background: #eef2ff;
+          padding: 2px 9px;
+          border-radius: 999px;
+          font-variant-numeric: tabular-nums;
+        }
+        .mp2-sub {
+          font-size: 13px;
+          color: #64748b;
+          margin: 0;
+          font-weight: 400;
+        }
+        .mp2-btn-primary {
           display: inline-flex;
           align-items: center;
-          font-size: 11px;
-          font-weight: 700;
-          padding: 4px 10px;
-          border-radius: 999px;
-          letter-spacing: 0.02em;
-          text-transform: capitalize;
+          gap: 6px;
+          padding: 8px 14px;
+          background: #4f46e5;
+          color: #ffffff;
+          border: none;
+          border-radius: 9px;
+          font-size: 12.5px;
+          font-weight: 500;
+          font-family: inherit;
+          cursor: pointer;
+          box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+          transition: background 0.16s ease, transform 0.14s ease;
         }
-        .mp-badge.is-active { background: #d1fae5; color: #059669; }
-        .mp-badge.is-inactive { background: #fee2e2; color: #dc2626; }
+        .mp2-btn-primary:hover { background: #4338ca; }
+        .mp2-btn-primary:active { transform: translateY(1px); }
 
-        .mp-actions {
-          display: inline-flex;
-          gap: 8px;
-          justify-content: flex-end;
+        /* Surface */
+        .mp2-surface {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 14px;
+          overflow: hidden;
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
         }
-        .mp-icon-btn {
+
+        /* Desktop Table */
+        .mp2-table-wrap {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .mp2-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 13px;
+        }
+        .mp2-table thead th {
+          text-align: left;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          color: #64748b;
+          background: #f8fafc;
+          padding: 11px 16px;
+          border-bottom: 1px solid #e2e8f0;
+          white-space: nowrap;
+        }
+        .mp2-th-right, .mp2-td-right { text-align: right !important; }
+        .mp2-table tbody td {
+          padding: 13px 16px;
+          border-bottom: 1px solid #f1f5f9;
+          vertical-align: middle;
+        }
+        .mp2-table tbody tr:last-child td { border-bottom: none; }
+        .mp2-table tbody tr { transition: background 0.14s ease; }
+        .mp2-table tbody tr:hover td { background: #f8fafc; }
+
+        /* Cells */
+        .mp2-name-cell {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          min-width: 0;
+        }
+        .mp2-initial {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          font-size: 12.5px;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .mp2-name {
+          font-size: 13.5px;
+          font-weight: 500;
+          color: #0f172a;
+          white-space: nowrap;
+        }
+        .mp2-price-pill {
+          font-size: 13.5px;
+          font-weight: 600;
+          color: #0f172a;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+        .mp2-desc-cell {
+          color: #475569;
+          font-size: 13px;
+          max-width: 300px;
+          line-height: 1.45;
+        }
+        .mp2-feat-chip {
+          display: inline-block;
+          font-size: 11.5px;
+          font-weight: 500;
+          color: #475569;
+          background: #f1f5f9;
+          padding: 3px 9px;
+          border-radius: 6px;
+          white-space: nowrap;
+          font-variant-numeric: tabular-nums;
+        }
+        .mp2-muted { color: #cbd5e1; }
+
+        /* Status */
+        .mp2-status {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 11.5px;
+          font-weight: 500;
+          padding: 3px 9px;
+          border-radius: 999px;
+          white-space: nowrap;
+        }
+        .mp2-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: currentColor;
+        }
+        .mp2-status.is-active { background: #ecfdf5; color: #059669; }
+        .mp2-status.is-inactive { background: #fef2f2; color: #dc2626; }
+
+        /* Actions */
+        .mp2-actions {
+          display: inline-flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 6px;
+        }
+        .mp2-icon-btn {
           position: relative;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 36px;
-          height: 36px;
-          border-radius: 10px;
-          border: 1.5px solid transparent;
-          background: transparent;
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          border: 1px solid #e2e8f0;
+          background: #ffffff;
           cursor: pointer;
-          transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+          transition: all 0.15s ease;
           padding: 0;
           font-family: inherit;
         }
-        .mp-icon-edit { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
-        .mp-icon-edit:hover {
-          background: #e0e7ff;
+        .mp2-icon-edit { color: #475569; }
+        .mp2-icon-edit:hover {
+          background: #eef2ff;
           border-color: #c7d2fe;
           color: #4f46e5;
-          transform: translateY(-1px);
-          box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.4);
         }
-        .mp-icon-on { background: #d1fae5; border-color: #a7f3d0; color: #059669; }
-        .mp-icon-on:hover {
-          background: #a7f3d0;
-          border-color: #6ee7b7;
-          color: #065f46;
-          transform: translateY(-1px);
-          box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.5);
-        }
-        .mp-icon-off { background: #fef3c7; border-color: #fde68a; color: #b45309; }
-        .mp-icon-off:hover {
-          background: #fde68a;
-          border-color: #fcd34d;
-          color: #92400e;
-          transform: translateY(-1px);
-          box-shadow: 0 6px 16px -6px rgba(245, 158, 11, 0.5);
-        }
-        .mp-icon-delete { background: #fee2e2; border-color: #fecaca; color: #dc2626; }
-        .mp-icon-delete:hover {
-          background: #fecaca;
-          border-color: #fca5a5;
-          color: #b91c1c;
-          transform: translateY(-1px);
-          box-shadow: 0 6px 16px -6px rgba(220, 38, 38, 0.5);
-        }
-        .mp-icon-btn svg { flex-shrink: 0; }
+        .mp2-icon-on { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
+        .mp2-icon-on:hover { background: #d1fae5; }
+        .mp2-icon-off { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+        .mp2-icon-off:hover { background: #fef3c7; }
+        .mp2-icon-delete { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+        .mp2-icon-delete:hover { background: #fee2e2; }
 
-        .mp-tip {
+        .mp2-tip {
           position: absolute;
-          bottom: calc(100% + 8px);
+          bottom: calc(100% + 7px);
           left: 50%;
           transform: translateX(-50%) translateY(4px);
           background: #0f172a;
           color: #fff;
-          font-size: 11.5px;
-          font-weight: 600;
-          padding: 5px 9px;
+          font-size: 11px;
+          font-weight: 500;
+          padding: 4px 8px;
           border-radius: 6px;
           white-space: nowrap;
           opacity: 0;
           pointer-events: none;
-          transition: all 0.18s ease;
-          letter-spacing: 0.01em;
-          box-shadow: 0 8px 20px -8px rgba(0,0,0,0.4);
+          transition: all 0.16s ease;
           z-index: 10;
         }
-        .mp-tip::after {
+        .mp2-tip::after {
           content: '';
           position: absolute;
           top: 100%;
@@ -702,248 +890,223 @@ export default function ManagePricing() {
           border: 4px solid transparent;
           border-top-color: #0f172a;
         }
-        .mp-icon-btn:hover .mp-tip {
+        .mp2-icon-btn:hover .mp2-tip {
           opacity: 1;
           transform: translateX(-50%) translateY(0);
         }
 
-        .mp-feat-hint {
-          font-size: 12.5px;
+        /* Empty */
+        .mp2-empty {
+          padding: 44px 20px;
+          text-align: center;
+        }
+        .mp2-empty-title { font-size: 14.5px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+        .mp2-empty-sub { font-size: 12.5px; color: #64748b; }
+
+        /* Feature Rows in Modal */
+        .mp2-feat-hint {
+          font-size: 12px;
           color: #64748b;
           margin: -4px 0 10px;
           line-height: 1.5;
-          font-weight: 400;
         }
-        .mp-feat-hint strong { color: #0f172a; font-weight: 600; }
-
-        .feature-row {
+        .mp2-feat-hint strong { color: #0f172a; font-weight: 600; }
+        .mp2-feature-row {
           display: flex;
           align-items: center;
           gap: 8px;
           margin-bottom: 8px;
         }
-        .feat-toggle {
+        .mp2-feat-toggle {
           flex-shrink: 0;
-          width: 38px;
-          height: 38px;
-          border-radius: 10px;
+          width: 36px;
+          height: 36px;
+          border-radius: 9px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           border: 1.5px solid transparent;
           cursor: pointer;
-          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-          font-family: inherit;
+          transition: all 0.16s ease;
           padding: 0;
         }
-        .feat-toggle.is-positive {
-          background: rgba(16, 185, 129, 0.1);
-          border-color: rgba(16, 185, 129, 0.35);
+        .mp2-feat-toggle.is-positive {
+          background: #ecfdf5;
+          border-color: #a7f3d0;
           color: #059669;
         }
-        .feat-toggle.is-positive:hover {
-          background: rgba(16, 185, 129, 0.18);
-          border-color: rgba(16, 185, 129, 0.55);
-          transform: scale(1.05);
-        }
-        .feat-toggle.is-negative {
-          background: rgba(239, 68, 68, 0.1);
-          border-color: rgba(239, 68, 68, 0.35);
+        .mp2-feat-toggle.is-negative {
+          background: #fef2f2;
+          border-color: #fecaca;
           color: #dc2626;
         }
-        .feat-toggle.is-negative:hover {
-          background: rgba(239, 68, 68, 0.18);
-          border-color: rgba(239, 68, 68, 0.55);
-          transform: scale(1.05);
-        }
-        .feat-input { flex: 1; min-width: 0; }
-        .feat-remove {
+        .mp2-feat-input { flex: 1; min-width: 0; }
+        .mp2-feat-remove {
           flex-shrink: 0;
-          width: 38px;
-          height: 38px;
+          width: 36px;
+          height: 36px;
           padding: 0 !important;
         }
 
-        .mp-mobile { display: none; }
-        .mp-card {
-          background: #fff;
-          border: 1px solid #e5e7eb;
-          border-radius: 12px;
-          padding: 16px;
-          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-        }
-        .mp-card-head {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
+        /* Mobile Cards */
+        .mp2-mobile {
+          display: none;
+          flex-direction: column;
           gap: 10px;
-          margin-bottom: 10px;
+          padding: 12px;
         }
-        .mp-card-title {
-          font-weight: 700;
-          font-size: 16px;
+        .mp2-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 13px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .mp2-card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .mp2-card-title {
+          font-size: 14.5px;
+          font-weight: 600;
           color: #0f172a;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          flex: 1;
-          letter-spacing: -0.01em;
         }
-        .mp-price {
-          font-size: 22px;
-          font-weight: 800;
-          letter-spacing: -0.02em;
-          color: #4f46e5;
-          margin-bottom: 6px;
+        .mp2-card-meta {
+          background: #f8fafc;
+          border-radius: 9px;
+          padding: 10px 12px;
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
         }
-        .mp-desc {
-          font-size: 13px;
-          color: #475569;
-          line-height: 1.5;
-          margin-bottom: 10px;
+        .mp2-card-price-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
         }
-        .mp-features {
-          padding: 8px 0;
-          border-top: 1px dashed #eef0f3;
-          border-bottom: 1px dashed #eef0f3;
-          margin-bottom: 12px;
-        }
-        .mp-features-count {
-          font-size: 12px;
+        .mp2-card-price {
+          font-size: 20px;
           font-weight: 600;
-          color: #6b7280;
-          background: #f3f4f6;
-          padding: 3px 10px;
-          border-radius: 999px;
+          color: #4f46e5;
+          font-variant-numeric: tabular-nums;
+          letter-spacing: -0.02em;
         }
-        .mp-card-actions {
+        .mp2-card-desc {
+          font-size: 12.5px;
+          color: #475569;
+          line-height: 1.45;
+          padding-top: 6px;
+          border-top: 1px solid #e2e8f0;
+        }
+        .mp2-card-actions {
           display: flex;
           gap: 8px;
-          flex-wrap: wrap;
+          padding-top: 8px;
+          border-top: 1px solid #f1f5f9;
         }
-        .mp-icon-btn-flex {
-          flex: 1 1 auto;
-          min-width: 0;
+        .mp2-icon-flex {
+          flex: 1;
           width: auto;
-          height: 40px;
+          height: 36px;
         }
 
-        .mp-del-backdrop {
+        /* Delete Modal */
+        .mp2-del-backdrop {
           position: fixed;
           inset: 0;
           z-index: 9999;
-          background: rgba(10, 6, 22, 0.65);
-          backdrop-filter: blur(6px);
+          background: rgba(15, 23, 42, 0.55);
+          backdrop-filter: blur(4px);
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 20px;
-          animation: mpFade 0.2s ease;
         }
-        @keyframes mpFade { from { opacity: 0; } to { opacity: 1; } }
-        .mp-del-modal {
-          background: #fff;
-          border-radius: 18px;
+        .mp2-del-modal {
+          background: #ffffff;
+          border-radius: 16px;
           width: 100%;
-          max-width: 420px;
-          padding: 28px 26px 22px;
+          max-width: 400px;
+          padding: 24px 22px 20px;
           text-align: center;
-          box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5);
-          animation: mpIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.35);
         }
-        @keyframes mpIn {
-          from { opacity: 0; transform: translateY(14px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .mp-del-icon {
-          width: 56px; height: 56px;
-          margin: 0 auto 16px;
+        .mp2-del-icon {
+          width: 50px;
+          height: 50px;
+          margin: 0 auto 14px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #fee2e2, #fecaca);
+          background: #fee2e2;
           color: #dc2626;
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 10px 24px -10px rgba(220, 38, 38, 0.5);
         }
-        .mp-del-title {
-          font-size: 20px;
-          font-weight: 800;
+        .mp2-del-title {
+          font-size: 18px;
+          font-weight: 600;
           color: #0f172a;
-          margin: 0 0 8px;
-          letter-spacing: -0.02em;
+          margin: 0 0 6px;
         }
-        .mp-del-desc {
-          font-size: 14px;
-          line-height: 1.6;
+        .mp2-del-desc {
+          font-size: 13.5px;
+          line-height: 1.55;
           color: #64748b;
-          margin: 0 0 18px;
+          margin: 0 0 16px;
         }
-        .mp-del-desc strong { color: #0f172a; font-weight: 700; }
-        .mp-del-info {
+        .mp2-del-desc strong { color: #0f172a; font-weight: 600; }
+        .mp2-del-info {
           background: #f8fafc;
-          border: 1px solid #f1f5f9;
-          border-radius: 12px;
-          padding: 12px 14px;
-          margin-bottom: 16px;
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
+          padding: 10px 12px;
+          margin-bottom: 14px;
           text-align: left;
         }
-        .mp-del-info-row {
+        .mp2-del-info-row {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          font-size: 13px;
-          padding: 6px 0;
-        }
-        .mp-del-info-row + .mp-del-info-row { border-top: 1px dashed #e2e8f0; }
-        .mp-del-info-row span { color: #64748b; font-weight: 500; }
-        .mp-del-info-row strong { color: #0f172a; font-weight: 700; }
-        .mp-del-warn {
-          background: #fef3c7;
-          border: 1px solid #fcd34d;
-          color: #78350f;
           font-size: 12.5px;
+          padding: 5px 0;
+        }
+        .mp2-del-info-row + .mp2-del-info-row { border-top: 1px solid #e2e8f0; }
+        .mp2-del-info-row span { color: #64748b; }
+        .mp2-del-info-row strong { color: #0f172a; font-weight: 600; }
+        .mp2-del-warn {
+          background: #fffbeb;
+          border: 1px solid #fde68a;
+          color: #92400e;
+          font-size: 12px;
           line-height: 1.5;
-          padding: 10px 12px;
-          border-radius: 10px;
-          margin-bottom: 16px;
+          padding: 9px 11px;
+          border-radius: 9px;
+          margin-bottom: 14px;
           text-align: left;
         }
-        .mp-del-actions {
+        .mp2-del-actions {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 10px;
         }
-        .mp-del-actions .btn { justify-content: center; }
+        .mp2-del-actions .btn { justify-content: center; }
 
         @media (max-width: 768px) {
-          .mp-root .page-head {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-          }
-          .mp-root .page-title { font-size: 22px; }
-          .mp-root .page-sub { font-size: 13px; }
-          .mp-desktop { display: none !important; }
-          .mp-mobile {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding: 12px;
-          }
-          .mp-modal-grid { grid-template-columns: 1fr !important; }
-          .mp-del-modal { padding: 24px 20px 18px; border-radius: 16px; }
-          .mp-del-actions { grid-template-columns: 1fr; gap: 8px; }
-          .mp-del-actions .btn { width: 100%; }
-        }
-
-        @media (max-width: 480px) {
-          .mp-card { padding: 14px; }
-          .mp-card-title { font-size: 15px; }
-          .mp-price { font-size: 20px; }
-          .mp-icon-btn-flex { height: 38px; }
-          .feat-toggle { width: 36px; height: 36px; }
-          .feat-remove { width: 36px; height: 36px; }
+          .mp2-desktop { display: none !important; }
+          .mp2-mobile { display: flex !important; }
+          .mp2-head { align-items: flex-start; }
+          .mp2-btn-primary { width: 100%; justify-content: center; height: 38px; }
+          .mp2-title { font-size: 19px; }
+          .mp2-modal-grid { grid-template-columns: 1fr !important; }
+          .mp2-del-actions { grid-template-columns: 1fr; }
         }
       `}</style>
     </div>

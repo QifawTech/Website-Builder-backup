@@ -127,8 +127,8 @@ export default function AdminLayout() {
     <div style={{ 
       display: 'flex', 
       alignItems: 'center', 
-      justifyContent: 'center', // Center align when collapsed
-      gap: collapsed ? '0' : '12px',
+      justifyContent: collapsed ? 'center' : 'flex-start',
+      gap: collapsed ? '0' : '11px',
       width: '100%',
       overflow: 'hidden'
     }}>
@@ -141,7 +141,7 @@ export default function AdminLayout() {
             width: '36px', 
             objectFit: 'contain', 
             flexShrink: 0,
-            borderRadius: '8px'
+            borderRadius: '9px'
           }}
           onError={(e) => { e.target.style.display = 'none' }}
         />
@@ -152,7 +152,7 @@ export default function AdminLayout() {
       )}
       
       {!collapsed && (
-        <div className="admin-brand-text" style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
+        <div className="admin-brand-text" style={{ overflow: 'hidden', whiteSpace: 'nowrap', minWidth: 0 }}>
           <div className="admin-brand-name" style={interFont}>
             {site.site_name || 'WebsiteBuilder'}
           </div>
@@ -187,7 +187,7 @@ export default function AdminLayout() {
       <aside className="admin-sidebar" style={interFont}>
 
         <div className="admin-brand">
-          <Link to="/" className="admin-brand-link" style={{ textDecoration: 'none', display: 'block', width: '100%' }}>
+          <Link to="/" className="admin-brand-link" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', width: '100%', minWidth: 0 }}>
             <BrandLogo /> 
           </Link>
 
@@ -203,7 +203,7 @@ export default function AdminLayout() {
           {NAV_SECTIONS.map((section) => (
             <div key={section.label} className="admin-nav-section">
               {!collapsed && (
-                <div className="admin-nav-section-label" style={{ ...interFont, fontWeight: 700, letterSpacing: '0.08em', fontSize: '10px' }}>
+                <div className="admin-nav-section-label" style={{ ...interFont, fontWeight: 600, letterSpacing: '0.09em', fontSize: '10px' }}>
                   {section.label}
                 </div>
               )}
@@ -243,13 +243,13 @@ export default function AdminLayout() {
                 <div className="admin-user-name" style={{ ...interFont, fontSize: '13px', fontWeight: 600 }}>
                   {user?.username || 'Admin'}
                 </div>
-                <div className="admin-user-role" style={{ ...interFont, fontSize: '11px', fontWeight: 500 }}>
+                <div className="admin-user-role" style={{ ...interFont, fontSize: '10.5px', fontWeight: 500 }}>
                   Super Admin
                 </div>
               </div>
             )}
             <button className="admin-user-logout" onClick={handleLogout} title="Logout" aria-label="Logout" style={interFont}>
-              <IconLogout size={16} />
+              <IconLogout size={15} />
               {!collapsed && <span>Logout</span>}
             </button>
           </div>
@@ -270,6 +270,176 @@ export default function AdminLayout() {
           <Outlet />
         </div>
       </main>
+
+      {/* ============ MODERN SIDEBAR UI POLISH ============ */}
+      <style>{`
+        .admin-sidebar {
+          background: linear-gradient(180deg, #0b0f1e 0%, #090d1a 100%) !important;
+          border-right: 1px solid rgba(148, 163, 184, 0.12) !important;
+          box-shadow: 4px 0 24px -12px rgba(2, 6, 23, 0.45) !important;
+        }
+        .admin-brand {
+          padding: 18px 16px !important;
+          border-bottom: 1px solid rgba(148, 163, 184, 0.1) !important;
+          min-height: 70px;
+          display: flex;
+          align-items: center;
+        }
+        .admin-brand-mark {
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+          color: #ffffff !important;
+          font-weight: 700;
+          font-size: 15px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 6px 16px -4px rgba(99, 102, 241, 0.55);
+        }
+        .admin-brand-name {
+          color: #f8fafc !important;
+          font-size: 14.5px !important;
+          font-weight: 600 !important;
+          letter-spacing: -0.015em;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .admin-brand-role {
+          color: #818cf8 !important;
+          font-size: 10px !important;
+          font-weight: 600 !important;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          margin-top: 2px;
+        }
+        .admin-nav {
+          padding: 12px 10px !important;
+          gap: 14px;
+        }
+        .admin-nav-section-label {
+          color: #64748b !important;
+          padding: 0 10px 6px !important;
+          text-transform: uppercase;
+        }
+        .admin-nav-list {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+        }
+        .admin-nav-item {
+          position: relative;
+          border-radius: 10px !important;
+          padding: 9px 11px !important;
+          color: #94a3b8 !important;
+          transition: all 0.16s ease !important;
+        }
+        .admin-nav-item:hover {
+          background: rgba(255, 255, 255, 0.05) !important;
+          color: #f1f5f9 !important;
+        }
+        .admin-nav-item.is-active {
+          background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.08) 100%) !important;
+          color: #ffffff !important;
+          border: 1px solid rgba(129, 140, 248, 0.28) !important;
+        }
+        .admin-nav-item.is-active::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 7px;
+          bottom: 7px;
+          width: 3px;
+          border-radius: 0 3px 3px 0;
+          background: #818cf8;
+        }
+        .admin-nav-item.is-active .admin-nav-item-icon {
+          color: #a5b4fc !important;
+        }
+        .admin-user {
+          padding: 12px !important;
+          border-top: 1px solid rgba(148, 163, 184, 0.1) !important;
+        }
+        .admin-user-card {
+          background: rgba(255, 255, 255, 0.04) !important;
+          border: 1px solid rgba(148, 163, 184, 0.12) !important;
+          border-radius: 12px !important;
+          padding: 10px !important;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .admin-user-avatar {
+          width: 34px;
+          height: 34px;
+          border-radius: 9px;
+          background: linear-gradient(135deg, #4f46e5, #06b6d4) !important;
+          color: #ffffff !important;
+          font-weight: 600;
+          font-size: 13px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .admin-user-info {
+          flex: 1;
+          min-width: 0;
+        }
+        .admin-user-name {
+          color: #f8fafc !important;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .admin-user-role {
+          color: #94a3b8 !important;
+          margin-top: 1px;
+        }
+        .admin-user-logout {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 6px 9px !important;
+          border-radius: 8px !important;
+          background: rgba(239, 68, 68, 0.1) !important;
+          border: 1px solid rgba(239, 68, 68, 0.25) !important;
+          color: #fca5a5 !important;
+          cursor: pointer;
+          transition: all 0.15s ease !important;
+          flex-shrink: 0;
+        }
+        .admin-user-logout:hover {
+          background: rgba(239, 68, 68, 0.2) !important;
+          color: #ffffff !important;
+        }
+        .admin-collapse-btn {
+          background: #1e293b !important;
+          color: #cbd5e1 !important;
+          border: 1px solid rgba(148, 163, 184, 0.22) !important;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+          transition: all 0.15s ease !important;
+        }
+        .admin-collapse-btn:hover {
+          background: #4f46e5 !important;
+          color: #ffffff !important;
+          border-color: #6366f1 !important;
+        }
+        .admin-mobile-topbar {
+          background: #0b0f1e !important;
+          border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+        }
+        .admin-mobile-brand {
+          color: #f8fafc !important;
+          font-weight: 600 !important;
+        }
+        .admin-mobile-avatar {
+          background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+          color: #ffffff !important;
+          font-weight: 600;
+        }
+      `}</style>
     </div>
   )
 }

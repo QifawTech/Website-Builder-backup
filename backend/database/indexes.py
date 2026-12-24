@@ -10,6 +10,8 @@ def create_indexes():
     db.users.create_index("role")
     db.users.create_index("is_active")
     db.users.create_index("category_id")
+    db.users.create_index([("role", 1), ("created_at", -1)], background=True)
+    db.users.create_index([("role", 1), ("is_active", 1)], background=True)
 
     # categories
     db.categories.create_index("name", unique=True)
@@ -30,12 +32,14 @@ def create_indexes():
     db.websites.create_index("status")
     db.websites.create_index("category_id")
     db.websites.create_index("template_id")
+    db.websites.create_index([("status", 1), ("created_at", -1)], background=True)
 
     # payments
     db.payments.create_index("user_id")
     db.payments.create_index("website_id")
     db.payments.create_index("status")
     db.payments.create_index("payment_id", unique=True, sparse=True)
+    db.payments.create_index([("status", 1), ("amount", 1)], background=True)
 
     # admin_logs
     db.admin_logs.create_index("admin_id")

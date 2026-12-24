@@ -126,6 +126,141 @@ export default function PortfolioForm({ data, onChange }) {
             onChange={set} type="url" placeholder="https://twitter.com/..." />
         </div>
       </FormSection>
+
+      <style>{`
+        .skgroup-wrap {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .skgroup {
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .skgroup-head {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .skgroup-cat {
+          flex: 1;
+          min-width: 0;
+          padding: 9px 12px;
+          font-size: 14px;
+          font-weight: 600;
+          color: #0f172a;
+          background: #ffffff;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          outline: none;
+        }
+
+        .skgroup-cat:focus {
+          border-color: #6366f1;
+          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+        }
+
+        .skgroup-remove {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          border: 1px solid #fecaca;
+          background: #fff1f2;
+          color: #e11d48;
+          font-size: 18px;
+          line-height: 1;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          flex-shrink: 0;
+        }
+
+        .skgroup-remove:hover {
+          background: #ffe4e6;
+        }
+
+        .skgroup-items {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 12px;
+          background: #ffffff;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+        }
+
+        .skgroup-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 4px 10px;
+          font-size: 12.5px;
+          font-weight: 500;
+          color: #4338ca;
+          background: #eef2ff;
+          border: 1px solid #c7d2fe;
+          border-radius: 999px;
+        }
+
+        .skgroup-tag button {
+          border: none;
+          background: transparent;
+          color: #4338ca;
+          font-size: 14px;
+          line-height: 1;
+          padding: 0;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+        }
+
+        .skgroup-input {
+          flex: 1;
+          min-width: 190px;
+          border: none;
+          outline: none;
+          font-size: 13px;
+          color: #0f172a;
+          background: transparent;
+          padding: 4px 2px;
+        }
+
+        .skgroup-add {
+          align-self: flex-start;
+          padding: 8px 14px;
+          font-size: 13px;
+          font-weight: 600;
+          color: #4f46e5;
+          background: #eef2ff;
+          border: 1px solid #c7d2fe;
+          border-radius: 8px;
+          cursor: pointer;
+        }
+
+        .skgroup-add:hover {
+          background: #e0e7ff;
+        }
+
+        @media (max-width: 640px) {
+          .skgroup {
+            padding: 12px;
+          }
+
+          .skgroup-input {
+            min-width: 100%;
+          }
+        }
+      `}</style>
     </div>
   )
 }
@@ -210,10 +345,6 @@ function SkillsGroupInput({ value, onChange }) {
                 }
               }}
             />
-          </div>
-
-          <div className="skgroup-hint">
-            Tip: type "React" → logo automatic-a match aagum template la.
           </div>
         </div>
       ))}
